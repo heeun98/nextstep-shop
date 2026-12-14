@@ -1,6 +1,6 @@
 package nextstep.fake;
 
-import nextstep.order.infra.PaymentClient;
+import nextstep.infrastructure.order.PaymentClient;
 
 import java.util.ArrayList;
 import java.util.List;

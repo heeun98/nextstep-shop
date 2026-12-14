@@ -1,7 +1,7 @@
 package nextstep.fake;
 
-import nextstep.member.domain.Member;
-import nextstep.member.infra.MemberRepository;
+import nextstep.domain.member.Member;
+import nextstep.infrastructure.member.MemberRepository;
 
 public class FakeMemberRepository extends FakeJpaRepository<Member> implements MemberRepository {
 }

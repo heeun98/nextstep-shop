@@ -1,7 +1,7 @@
 package nextstep.fake;
 
-import nextstep.product.domain.Product;
-import nextstep.product.infra.ProductRepository;
+import nextstep.domain.product.Product;
+import nextstep.infrastructure.product.ProductRepository;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;

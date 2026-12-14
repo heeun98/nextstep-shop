@@ -1,7 +1,7 @@
 package nextstep.fake;
 
-import nextstep.coupon.domain.Coupon;
-import nextstep.coupon.infra.CouponRepository;
+import nextstep.domain.coupon.Coupon;
+import nextstep.infrastructure.coupon.CouponRepository;
 
 public class FakeCouponRepository extends FakeJpaRepository<Coupon> implements CouponRepository {
 
