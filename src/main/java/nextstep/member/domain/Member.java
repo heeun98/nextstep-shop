@@ -43,4 +43,8 @@ public class Member {
     public void changeGrade(Grade grade) {
         this.grade = grade;
     }
+
+    public boolean isVip() {
+        return grade == Grade.VIP;
+    }
 }

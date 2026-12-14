@@ -3,9 +3,7 @@ package nextstep.order.application;
 import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.BusinessRuleException;
 import nextstep.coupon.domain.Coupon;
-import nextstep.coupon.domain.CouponType;
 import nextstep.coupon.infra.CouponRepository;
-import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
 import nextstep.order.domain.GradeDiscountPolicy;
@@ -40,15 +38,14 @@ public class OrderService {
         int itemTotal = 0;  // 상품 금액 합계 (할인 전)
         for (int i = 0; i < productIds.size(); i++) {
             Product p = productRepository.findById(productIds.get(i));
-            if (p.getStock() < quantities.get(i)) throw new RuntimeException("재고 부족");
-            itemTotal += p.getPrice() * quantities.get(i);
+            itemTotal += p.orderAmount(quantities.get(i));
         }
 
         int total = calculateDiscountedTotal(member, itemTotal, couponCode);
 
         for (int i = 0; i < productIds.size(); i++) {   // 재고 차감
             Product p = productRepository.findById(productIds.get(i));
-            p.setStock(p.getStock() - quantities.get(i));
+            p.decreaseStock(quantities.get(i));
         }
 
         paymentClient.pay(member.getCardNo(), total);
@@ -63,17 +60,17 @@ public class OrderService {
 
         boolean freeShipping = false;
         if (couponCode != null) {
-            Coupon c = couponRepository.findByCode(couponCode);
-            if (c.getType() == CouponType.FIXED_AMOUNT) total -= c.getAmount();
-            else if (c.getType() == CouponType.FIXED_RATE) total = total - total * c.getRate() / 100;
-            else if (c.getType() == CouponType.FREE_SHIPPING) {
-                if (member.getGrade() == Grade.VIP)
+            Coupon coupon = couponRepository.findByCode(couponCode);
+            if (coupon.isFreeShipping()) {
+                if (member.isVip())
                     throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
-                if (itemTotal >= 10000) freeShipping = true;    // 10,000원 미만이면 쿠폰 미적용
+                freeShipping = coupon.qualifiesFreeShipping(itemTotal);
+            } else {
+                total = coupon.applyDiscount(total);
             }
         }
 
-        if (total < 50000 && member.getGrade() != Grade.VIP && !freeShipping) total += 3000;
+        if (total < 50000 && !member.isVip() && !freeShipping) total += 3000;
         if (LocalDate.now(clock).getDayOfWeek() == DayOfWeek.SUNDAY) total -= 1000;
 
         return total;
