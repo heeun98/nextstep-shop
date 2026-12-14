@@ -31,10 +31,9 @@ public class OrderService {
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
-        OrderLines orderLines = loadOrderLines(productIds, quantities);
-        int itemTotal = orderLines.totalAmount();
-        int total = orderPriceCalculator.calculate(member, itemTotal, findCoupon(couponCode), LocalDate.now(clock));
-        orderLines.decreaseStocks();
+        Order order = new Order(member, loadOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
+        int total = orderPriceCalculator.calculate(order);
+        order.decreaseStocks();
         paymentClient.pay(member.getCardNo(), total);
         emailSender.send(member.getEmail(), "주문 완료: " + total);
         return total;

@@ -19,17 +19,20 @@ public class OrderPriceCalculator {
 
     private final GradeDiscountPolicy gradeDiscountPolicy;
 
-    /** 최종 결제 금액을 계산한다. 쿠폰이 없으면 null을 넘긴다. */
-    public int calculate(Member member, int itemTotal, Coupon coupon, LocalDate orderDate) {
+    /** 주문의 최종 결제 금액을 계산한다. */
+    public int calculate(Order order) {
+        Member member = order.getMember();
+        int itemTotal = order.itemTotal();
         int total = gradeDiscountPolicy.apply(member.getGrade(), itemTotal);
         boolean freeShipping = false;
-        if (coupon != null) {
+        if (order.getCoupon() != null) {
+            Coupon coupon = order.getCoupon();
             validateCouponUsable(member, coupon);
             total = coupon.applyDiscount(total);
             freeShipping = coupon.qualifiesFreeShipping(itemTotal);
         }
         total += shippingFee(member, total, freeShipping);
-        total -= sundayDiscount(orderDate);
+        total -= sundayDiscount(order.getOrderedAt());
         return total;
     }
 
