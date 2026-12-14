@@ -33,32 +33,33 @@ public class OrderService {
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
 
-
-
-        int total = 0;
+        int itemTotal = 0;  // 상품 금액 합계 (할인 전)
         for (int i = 0; i < productIds.size(); i++) {
             Product p = productRepository.findById(productIds.get(i));
             if (p.getStock() < quantities.get(i)) throw new RuntimeException("재고 부족");
-            total += p.getPrice() * quantities.get(i);
+            itemTotal += p.getPrice() * quantities.get(i);
         }
-        int itemTotal = total;  // 상품 금액 합계 (할인 전)
 
+        int total = calculateDiscountedTotal(member, itemTotal, couponCode);
 
+        for (int i = 0; i < productIds.size(); i++) {   // 재고 차감
+            Product p = productRepository.findById(productIds.get(i));
+            p.setStock(p.getStock() - quantities.get(i));
+        }
 
+        paymentClient.pay(member.getCardNo(), total);
+        emailSender.send(member.getEmail(), "주문 완료: " + total);
 
+        return total;
+    }
+
+    /** 등급·쿠폰 할인과 배송비, 일요일 할인을 적용한 최종 결제 금액을 계산한다. */
+    private int calculateDiscountedTotal(Member member, int itemTotal, String couponCode) {
+        int total = itemTotal;
         if (member.getGrade().name().equals("VIP")) total = (int) (total * 0.9);
         else if (member.getGrade().name().equals("GOLD")) total = (int) (total * 0.95);
 
-
-
-
-
-
         boolean freeShipping = false;
-
-
-
-
         if (couponCode != null) {
             Coupon c = couponRepository.findByCode(couponCode);
             if (c.getType() == 1) total -= c.getAmount();
@@ -70,26 +71,8 @@ public class OrderService {
             }
         }
 
-
-
         if (total < 50000 && !member.getGrade().name().equals("VIP") && !freeShipping) total += 3000;
-
-
         if (LocalDate.now(clock).getDayOfWeek() == DayOfWeek.SUNDAY) total -= 1000;
-
-
-
-        for (int i = 0; i < productIds.size(); i++) {   // 재고 차감
-            Product p = productRepository.findById(productIds.get(i));
-            p.setStock(p.getStock() - quantities.get(i));
-        }
-
-
-
-        paymentClient.pay(member.getCardNo(), total);
-        emailSender.send(member.getEmail(), "주문 완료: " + total);
-
-
 
         return total;
     }
