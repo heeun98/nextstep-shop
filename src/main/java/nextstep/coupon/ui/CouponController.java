@@ -2,6 +2,7 @@ package nextstep.coupon.ui;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.coupon.application.CouponService;
+import nextstep.coupon.domain.CouponType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,7 +23,7 @@ public class CouponController {
     @PostMapping
     public ResponseEntity<Void> register(@RequestBody CouponRequest request) {
         String code = couponService.register(
-                request.getCode(), request.getType(), request.getAmount(), request.getRate());
+                request.getCode(), CouponType.from(request.getType()), request.getAmount(), request.getRate());
         return ResponseEntity.created(URI.create("/coupons/" + code)).build();
     }
 
