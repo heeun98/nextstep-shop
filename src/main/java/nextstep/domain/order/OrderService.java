@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -34,6 +35,7 @@ public class OrderService {
         Order order = new Order(member, loadOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
         int total = orderPriceCalculator.calculate(order);
         order.decreaseStocks();
+
         paymentClient.pay(member.getCardNo(), total);
         emailSender.send(member.getEmail(), "주문 완료: " + total);
         return total;
@@ -47,10 +49,10 @@ public class OrderService {
         return new OrderLines(lines);
     }
 
-    private Coupon findCoupon(String couponCode) {
+    private Optional<Coupon> findCoupon(String couponCode) {
         if (couponCode == null) {
-            return null;
+            return Optional.empty();
         }
-        return couponRepository.findByCode(couponCode);
+        return Optional.of(couponRepository.findByCode(couponCode));
     }
 }

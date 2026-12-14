@@ -23,17 +23,21 @@ public class OrderPriceCalculator {
     public int calculate(Order order) {
         Member member = order.getMember();
         int itemTotal = order.itemTotal();
-        int total = gradeDiscountPolicy.apply(member.getGrade(), itemTotal);
-        boolean freeShipping = false;
-        if (order.getCoupon() != null) {
-            Coupon coupon = order.getCoupon();
-            validateCouponUsable(member, coupon);
-            total = coupon.applyDiscount(total);
-            freeShipping = coupon.qualifiesFreeShipping(itemTotal);
-        }
+        int gradeDiscounted = gradeDiscountPolicy.apply(member.getGrade(), itemTotal);
+        int total = order.getCoupon()
+                .map(coupon -> applyCoupon(member, gradeDiscounted, coupon))
+                .orElse(gradeDiscounted);
+        boolean freeShipping = order.getCoupon()
+                .map(coupon -> coupon.qualifiesFreeShipping(itemTotal))
+                .orElse(false);
         total += shippingFee(member, total, freeShipping);
         total -= sundayDiscount(order.getOrderedAt());
         return total;
+    }
+
+    private int applyCoupon(Member member, int total, Coupon coupon) {
+        validateCouponUsable(member, coupon);
+        return coupon.applyDiscount(total);
     }
 
     private void validateCouponUsable(Member member, Coupon coupon) {

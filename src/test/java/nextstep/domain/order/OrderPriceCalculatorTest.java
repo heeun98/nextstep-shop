@@ -10,6 +10,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Optional;
 
 import static nextstep.fixture.CouponBuilder.aCoupon;
 import static nextstep.fixture.MemberBuilder.aMember;
@@ -95,7 +96,7 @@ class OrderPriceCalculatorTest {
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
     private static Order orderOf(Member member, int itemTotal, Coupon coupon, LocalDate orderedAt) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine(aProduct().price(itemTotal).build(), 1)));
-        return new Order(member, orderLines, coupon, orderedAt);
+        return new Order(member, orderLines, Optional.ofNullable(coupon), orderedAt);
     }
 
     /** 원하는 요일의 날짜를 만든다. 날짜 자체는 의미 없다. */
