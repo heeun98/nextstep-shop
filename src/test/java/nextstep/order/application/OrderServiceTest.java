@@ -1,7 +1,9 @@
 package nextstep.order.application;
 
 import nextstep.fake.FakeCouponRepository;
+import nextstep.fake.FakeEmailSender;
 import nextstep.fake.FakeMemberRepository;
+import nextstep.fake.FakePaymentClient;
 import nextstep.fake.FakeProductRepository;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
@@ -28,8 +30,10 @@ class OrderServiceTest {
     private final FakeMemberRepository memberRepository = new FakeMemberRepository();
     private final FakeProductRepository productRepository = new FakeProductRepository();
     private final FakeCouponRepository couponRepository = new FakeCouponRepository();
+    private final FakePaymentClient paymentClient = new FakePaymentClient();
+    private final FakeEmailSender emailSender = new FakeEmailSender();
     // 평일로 고정한 시계. 일요일 할인 분기를 타지 않는다.
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, clockOn(DayOfWeek.MONDAY));
+    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
 
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된_금액을_결제한다() {
@@ -43,13 +47,16 @@ class OrderServiceTest {
         // then
         // 60,000 × 0.95 = 57,000. 50,000원 이상이라 배송비 없음
         assertThat(orderMoney).isEqualTo(57_000);
-        // 결제·메일 발송은 static 호출이라 테스트에서 확인할 수 없다. 지금은 반환값만 검증한다.
+        assertThat(paymentClient.payRequests())
+                .containsExactly(new FakePaymentClient.PayRequest(member.getCardNo(), 57_000));
+        assertThat(emailSender.sendRequests())
+                .containsExactly(new FakeEmailSender.SendRequest(member.getEmail(), "주문 완료: 57000"));
     }
 
     @Test
     void 일요일에는_결제_금액에서_1000원이_추가로_할인된다() {
         // given
-        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, clockOn(DayOfWeek.SUNDAY));
+        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, paymentClient, emailSender, clockOn(DayOfWeek.SUNDAY));
         Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 

@@ -26,10 +26,15 @@ public class OrderService {
     private final MemberRepository memberRepository;
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
+    private final PaymentClient paymentClient;
+    private final EmailSender emailSender;
     private final Clock clock;
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
+
+
+
         int total = 0;
         for (int i = 0; i < productIds.size(); i++) {
             Product p = productRepository.findById(productIds.get(i));
@@ -37,10 +42,23 @@ public class OrderService {
             total += p.getPrice() * quantities.get(i);
         }
         int itemTotal = total;  // 상품 금액 합계 (할인 전)
+
+
+
+
         if (member.getGrade().name().equals("VIP")) total = (int) (total * 0.9);
         else if (member.getGrade().name().equals("GOLD")) total = (int) (total * 0.95);
 
+
+
+
+
+
         boolean freeShipping = false;
+
+
+
+
         if (couponCode != null) {
             Coupon c = couponRepository.findByCode(couponCode);
             if (c.getType() == 1) total -= c.getAmount();
@@ -51,15 +69,28 @@ public class OrderService {
                 if (itemTotal >= 10000) freeShipping = true;    // 10,000원 미만이면 쿠폰 미적용
             }
         }
+
+
+
         if (total < 50000 && !member.getGrade().name().equals("VIP") && !freeShipping) total += 3000;
+
+
         if (LocalDate.now(clock).getDayOfWeek() == DayOfWeek.SUNDAY) total -= 1000;
 
-        PaymentClient.pay(member.getCardNo(), total);   // static 외부 호출
+
+
         for (int i = 0; i < productIds.size(); i++) {   // 재고 차감
             Product p = productRepository.findById(productIds.get(i));
             p.setStock(p.getStock() - quantities.get(i));
         }
-        EmailSender.send(member.getEmail(), "주문 완료: " + total);
+
+
+
+        paymentClient.pay(member.getCardNo(), total);
+        emailSender.send(member.getEmail(), "주문 완료: " + total);
+
+
+
         return total;
     }
 }
