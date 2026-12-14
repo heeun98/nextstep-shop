@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import nextstep.common.domain.BusinessRuleException;
 import nextstep.coupon.domain.Coupon;
 import nextstep.coupon.infra.CouponRepository;
+import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
 import nextstep.order.infra.EmailSender;
@@ -56,8 +57,8 @@ public class OrderService {
     /** 등급·쿠폰 할인과 배송비, 일요일 할인을 적용한 최종 결제 금액을 계산한다. */
     private int calculateDiscountedTotal(Member member, int itemTotal, String couponCode) {
         int total = itemTotal;
-        if (member.getGrade().name().equals("VIP")) total = (int) (total * 0.9);
-        else if (member.getGrade().name().equals("GOLD")) total = (int) (total * 0.95);
+        if (member.getGrade() == Grade.VIP) total = (int) (total * 0.9);
+        else if (member.getGrade() == Grade.GOLD) total = (int) (total * 0.95);
 
         boolean freeShipping = false;
         if (couponCode != null) {
@@ -65,13 +66,13 @@ public class OrderService {
             if (c.getType() == 1) total -= c.getAmount();
             else if (c.getType() == 2) total = total - total * c.getRate() / 100;
             else if (c.getType() == 3) {    // 무료 배송 쿠폰
-                if (member.getGrade().name().equals("VIP"))
+                if (member.getGrade() == Grade.VIP)
                     throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
                 if (itemTotal >= 10000) freeShipping = true;    // 10,000원 미만이면 쿠폰 미적용
             }
         }
 
-        if (total < 50000 && !member.getGrade().name().equals("VIP") && !freeShipping) total += 3000;
+        if (total < 50000 && member.getGrade() != Grade.VIP && !freeShipping) total += 3000;
         if (LocalDate.now(clock).getDayOfWeek() == DayOfWeek.SUNDAY) total -= 1000;
 
         return total;
