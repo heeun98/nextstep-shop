@@ -7,6 +7,7 @@ import nextstep.fake.FakePaymentClient;
 import nextstep.fake.FakeProductRepository;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
+import nextstep.order.domain.GradeDiscountPolicy;
 import nextstep.product.domain.Product;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +34,8 @@ class OrderServiceTest {
     private final FakePaymentClient paymentClient = new FakePaymentClient();
     private final FakeEmailSender emailSender = new FakeEmailSender();
     // 평일로 고정한 시계. 일요일 할인 분기를 타지 않는다.
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
+    private final GradeDiscountPolicy gradeDiscountPolicy = new GradeDiscountPolicy();
+    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, gradeDiscountPolicy, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
 
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된_금액을_결제한다() {
@@ -56,7 +58,7 @@ class OrderServiceTest {
     @Test
     void 일요일에는_결제_금액에서_1000원이_추가로_할인된다() {
         // given
-        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, paymentClient, emailSender, clockOn(DayOfWeek.SUNDAY));
+        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, gradeDiscountPolicy, paymentClient, emailSender, clockOn(DayOfWeek.SUNDAY));
         Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 

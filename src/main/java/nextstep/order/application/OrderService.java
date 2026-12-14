@@ -8,6 +8,7 @@ import nextstep.coupon.infra.CouponRepository;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.member.infra.MemberRepository;
+import nextstep.order.domain.GradeDiscountPolicy;
 import nextstep.order.infra.EmailSender;
 import nextstep.order.infra.PaymentClient;
 import nextstep.product.domain.Product;
@@ -28,6 +29,7 @@ public class OrderService {
     private final MemberRepository memberRepository;
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
+    private final GradeDiscountPolicy gradeDiscountPolicy;
     private final PaymentClient paymentClient;
     private final EmailSender emailSender;
     private final Clock clock;
@@ -57,9 +59,7 @@ public class OrderService {
 
     /** 등급·쿠폰 할인과 배송비, 일요일 할인을 적용한 최종 결제 금액을 계산한다. */
     private int calculateDiscountedTotal(Member member, int itemTotal, String couponCode) {
-        int total = itemTotal;
-        if (member.getGrade() == Grade.VIP) total = (int) (total * 0.9);
-        else if (member.getGrade() == Grade.GOLD) total = (int) (total * 0.95);
+        int total = gradeDiscountPolicy.apply(member.getGrade(), itemTotal);
 
         boolean freeShipping = false;
         if (couponCode != null) {
