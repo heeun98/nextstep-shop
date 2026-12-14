@@ -8,6 +8,11 @@ import nextstep.member.domain.Member;
 import nextstep.product.domain.Product;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 import static nextstep.fixture.MemberBuilder.aMember;
@@ -23,9 +28,9 @@ class OrderServiceTest {
     private final FakeMemberRepository memberRepository = new FakeMemberRepository();
     private final FakeProductRepository productRepository = new FakeProductRepository();
     private final FakeCouponRepository couponRepository = new FakeCouponRepository();
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository);
+    // 평일로 고정한 시계. 일요일 할인 분기를 타지 않는다.
+    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, clockOn(DayOfWeek.MONDAY));
 
-    // 주의: 이 테스트는 일요일에 실행하면 실패한다. 왜일까? (OrderService.order()를 읽어 보자)
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된_금액을_결제한다() {
         // given
@@ -39,5 +44,27 @@ class OrderServiceTest {
         // 60,000 × 0.95 = 57,000. 50,000원 이상이라 배송비 없음
         assertThat(orderMoney).isEqualTo(57_000);
         // 결제·메일 발송은 static 호출이라 테스트에서 확인할 수 없다. 지금은 반환값만 검증한다.
+    }
+
+    @Test
+    void 일요일에는_결제_금액에서_1000원이_추가로_할인된다() {
+        // given
+        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, clockOn(DayOfWeek.SUNDAY));
+        Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
+        Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
+
+        // when
+        int orderMoney = sundayOrderService.order(member.getId(), List.of(product.getId()), List.of(1), null);
+
+        // then
+        // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
+        assertThat(orderMoney).isEqualTo(56_000);
+    }
+
+    /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */
+    private static Clock clockOn(DayOfWeek dayOfWeek) {
+        ZoneId zone = ZoneId.of("Asia/Seoul");
+        LocalDate date = LocalDate.of(2026, 1, 1).with(TemporalAdjusters.nextOrSame(dayOfWeek));
+        return Clock.fixed(date.atTime(12, 0).atZone(zone).toInstant(), zone);
     }
 }
