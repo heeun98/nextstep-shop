@@ -34,7 +34,7 @@ class OrderServiceTest {
     private final FakeCouponRepository couponRepository = new FakeCouponRepository();
     private final FakePaymentClient paymentClient = new FakePaymentClient();
     private final FakeEmailSender emailSender = new FakeEmailSender();
-    private final OrderPricingPolicy orderPricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy(), new ShippingFeePolicy());
+    private final OrderPricingPolicy orderPricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy(), new ShippingFeePolicy(), new SundayDiscountPolicy());
     // 평일로 고정한 시계. 일요일 할인 분기를 타지 않는다.
     private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, orderPricingPolicy, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
 

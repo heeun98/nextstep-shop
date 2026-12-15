@@ -5,9 +5,6 @@ import nextstep.domain.common.BusinessRuleException;
 import nextstep.domain.member.Grade;
 import org.springframework.stereotype.Component;
 
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-
 /**
  * 주문 금액 계산 규칙. 등급·쿠폰 할인과 배송비, 일요일 할인을 적용한다.
  * 리포지토리나 시계에 의존하지 않는 순수 계산이라 값만 넣어 테스트할 수 있다.
@@ -18,11 +15,12 @@ public class OrderPricingPolicy {
 
     private final GradeDiscountPolicy gradeDiscountPolicy;
     private final ShippingFeePolicy shippingFeePolicy;
+    private final SundayDiscountPolicy sundayDiscountPolicy;
 
     /** 주문의 최종 결제 금액 = 할인된 상품 금액 + 배송비 - 일요일 할인 */
     public int paymentTotalOf(Order order) {
         int discountedItemTotal = discountedItemTotal(order);
-        return discountedItemTotal + shippingFeePolicy.fee(order, discountedItemTotal) - sundayDiscount(order.getOrderedAt());
+        return discountedItemTotal + shippingFeePolicy.fee(order, discountedItemTotal) - sundayDiscountPolicy.discount(order.getOrderedAt());
     }
 
     /** 상품 합계에 등급 할인, 쿠폰 할인을 차례로 적용한 금액. 배송비·일요일 할인은 아직 반영 전이다. */
@@ -42,12 +40,5 @@ public class OrderPricingPolicy {
         if (coupon.isFreeShipping() && grade.isVip()) {
             throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
         }
-    }
-
-    private int sundayDiscount(LocalDate orderDate) {
-        if (orderDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            return 1000;
-        }
-        return 0;
     }
 }

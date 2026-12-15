@@ -27,7 +27,7 @@ class OrderPricingPolicyTest {
     private static final LocalDate 평일 = dateOn(DayOfWeek.MONDAY);
     private static final LocalDate 일요일 = dateOn(DayOfWeek.SUNDAY);
 
-    private final OrderPricingPolicy pricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy(), new ShippingFeePolicy());
+    private final OrderPricingPolicy pricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy(), new ShippingFeePolicy(), new SundayDiscountPolicy());
 
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된다() {
