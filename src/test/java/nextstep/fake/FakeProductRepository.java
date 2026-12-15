@@ -21,6 +21,19 @@ public class FakeProductRepository implements ProductRepository {
         return store.get(id);
     }
 
+    /** 실제 리포지토리처럼 없는 id는 결과에서 빠진다. */
+    @Override
+    public List<Product> findAllByIdIn(List<Long> ids) {
+        List<Product> products = new ArrayList<>();
+        for (Long id : ids) {
+            Product product = store.get(id);
+            if (product != null) {
+                products.add(product);
+            }
+        }
+        return products;
+    }
+
     @Override
     public List<Product> findAll() {
         return new ArrayList<>(store.values());

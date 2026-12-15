@@ -3,6 +3,7 @@ package nextstep.domain.order;
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.coupon.Coupon;
 import nextstep.domain.member.Member;
+import nextstep.domain.product.Product;
 import nextstep.infrastructure.coupon.CouponRepository;
 import nextstep.infrastructure.member.MemberRepository;
 import nextstep.infrastructure.order.EmailSender;
@@ -15,7 +16,10 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -42,9 +46,11 @@ public class OrderService {
     }
 
     private OrderLines loadOrderLines(List<Long> productIds, List<Integer> quantities) {
+        Map<Long, Product> products = productRepository.findAllByIdIn(productIds).stream()
+                .collect(Collectors.toMap(Product::getId, Function.identity()));
         List<OrderLine> lines = new ArrayList<>();
         for (int i = 0; i < productIds.size(); i++) {
-            lines.add(new OrderLine(productRepository.findById(productIds.get(i)), quantities.get(i)));
+            lines.add(new OrderLine(products.get(productIds.get(i)), quantities.get(i)));
         }
         return new OrderLines(lines);
     }
