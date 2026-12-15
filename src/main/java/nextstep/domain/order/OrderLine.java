@@ -1,24 +1,20 @@
 package nextstep.domain.order;
 
-import nextstep.domain.product.Product;
-
-/** 주문 항목. 상품과 주문 수량을 묶는다. */
+/** 주문 항목. 주문 시점의 상품 정보를 값으로 보존하는 불변 값 객체. */
 public class OrderLine {
 
-    private final Product product;
+    private final String productName;   // 주문 당시 상품명
+    private final int price;            // 주문 당시 가격
     private final int quantity;
 
-    public OrderLine(Product product, int quantity) {
-        this.product = product;
+    public OrderLine(String productName, int price, int quantity) {
+        this.productName = productName;
+        this.price = price;
         this.quantity = quantity;
     }
 
-    /** 이 항목의 주문 금액. 재고가 모자라면 주문할 수 없다. */
+    /** 이 항목의 주문 금액 */
     public int amount() {
-        return product.orderAmount(quantity);
-    }
-
-    public void decreaseStock() {
-        product.decreaseStock(quantity);
+        return price * quantity;
     }
 }

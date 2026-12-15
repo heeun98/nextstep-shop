@@ -14,7 +14,6 @@ import java.util.Optional;
 
 import static nextstep.fixture.CouponBuilder.aCoupon;
 import static nextstep.fixture.MemberBuilder.aMember;
-import static nextstep.fixture.ProductBuilder.aProduct;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -95,7 +94,7 @@ class OrderPricingPolicyTest {
 
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
     private static Order orderOf(Member member, int itemTotal, Coupon coupon, LocalDate orderedAt) {
-        OrderLines orderLines = new OrderLines(List.of(new OrderLine(aProduct().price(itemTotal).build(), 1)));
+        OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
         return new Order(member, orderLines, Optional.ofNullable(coupon), orderedAt);
     }
 

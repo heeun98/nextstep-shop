@@ -19,10 +19,4 @@ public class OrderLines {
         }
         return total;
     }
-
-    public void decreaseStocks() {
-        for (OrderLine line : lines) {
-            line.decreaseStock();
-        }
-    }
 }
