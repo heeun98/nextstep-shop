@@ -1,12 +1,10 @@
 package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.domain.member.Member;
-import nextstep.domain.product.Product;
 import nextstep.domain.coupon.CouponRepository;
+import nextstep.domain.member.Member;
 import nextstep.domain.member.MemberRepository;
-import nextstep.infrastructure.order.EmailSender;
-import nextstep.infrastructure.order.PaymentClient;
+import nextstep.domain.product.Product;
 import nextstep.domain.product.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

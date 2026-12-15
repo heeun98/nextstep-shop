@@ -1,12 +1,12 @@
 package nextstep.fake;
 
-import nextstep.infrastructure.order.PaymentClient;
+import nextstep.domain.order.PaymentClient;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** 실제 결제 대신 요청을 기록만 한다. */
-public class FakePaymentClient extends PaymentClient {
+public class FakePaymentClient implements PaymentClient {
 
     public record PayRequest(String cardNo, int amount) {
     }

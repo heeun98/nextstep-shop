@@ -1,12 +1,12 @@
 package nextstep.fake;
 
-import nextstep.infrastructure.order.EmailSender;
+import nextstep.domain.order.EmailSender;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** 실제 발송 대신 요청을 기록만 한다. */
-public class FakeEmailSender extends EmailSender {
+public class FakeEmailSender implements EmailSender {
 
     public record SendRequest(String to, String content) {
     }
