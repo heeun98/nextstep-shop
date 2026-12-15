@@ -1,9 +1,12 @@
 package nextstep.domain.order;
 
 import nextstep.domain.common.BusinessRuleException;
+import nextstep.domain.coupon.CouponReader;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
+import nextstep.domain.member.MemberReader;
 import nextstep.domain.product.Product;
+import nextstep.domain.product.ProductReader;
 import nextstep.fake.FakeCouponRepository;
 import nextstep.fake.FakeEmailSender;
 import nextstep.fake.FakeMemberRepository;
@@ -36,7 +39,7 @@ class OrderServiceTest {
     private final FakeEmailSender emailSender = new FakeEmailSender();
     private final OrderPricingPolicy orderPricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy(), new ShippingFeePolicy(), new SundayDiscountPolicy());
     // 평일로 고정한 시계. 일요일 할인 분기를 타지 않는다.
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, orderPricingPolicy, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
+    private final OrderService orderService = orderServiceOn(DayOfWeek.MONDAY);
 
     @Test
     void 주문하면_할인이_적용된_금액으로_결제하고_완료_메일을_보낸다() {
@@ -72,7 +75,7 @@ class OrderServiceTest {
     @Test
     void 주문한_날짜가_금액_계산에_반영된다() {
         // given
-        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, orderPricingPolicy, paymentClient, emailSender, clockOn(DayOfWeek.SUNDAY));
+        OrderService sundayOrderService = orderServiceOn(DayOfWeek.SUNDAY);
         Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 
@@ -120,6 +123,12 @@ class OrderServiceTest {
         assertThatThrownBy(() -> orderService.order(member.getId(), List.of(product.getId()), List.of(1), "NO-SUCH"))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("존재하지 않는 쿠폰입니다: NO-SUCH");
+    }
+
+    /** 원하는 요일로 고정한 주문 서비스를 조립한다. */
+    private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
+        return new OrderService(new MemberReader(memberRepository), new ProductReader(productRepository), productRepository,
+                new CouponReader(couponRepository), orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
     /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */

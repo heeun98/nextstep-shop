@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemberService {
 
     private final MemberRepository memberRepository;
+    private final MemberReader memberReader;
 
     @Transactional
     public Long join(String name) {
@@ -26,6 +27,6 @@ public class MemberService {
     }
 
     public Member find(Long id) {
-        return memberRepository.findById(id).orElseThrow();
+        return memberReader.read(id);
     }
 }
