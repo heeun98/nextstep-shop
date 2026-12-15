@@ -45,6 +45,6 @@ public class Member {
     }
 
     public boolean isVip() {
-        return grade == Grade.VIP;
+        return grade.isVip();
     }
 }

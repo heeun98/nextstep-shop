@@ -2,8 +2,7 @@ package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.common.BusinessRuleException;
-import nextstep.domain.coupon.Coupon;
-import nextstep.domain.member.Member;
+import nextstep.domain.member.Grade;
 import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
@@ -21,34 +20,34 @@ public class OrderPricingPolicy {
 
     /** 주문의 최종 결제 금액을 계산한다. */
     public int apply(Order order) {
-        Member member = order.getMember();
+        Grade grade = order.getMemberGrade();
         int itemTotal = order.itemTotal();
-        int gradeDiscounted = gradeDiscountPolicy.apply(member.getGrade(), itemTotal);
+        int gradeDiscounted = gradeDiscountPolicy.apply(grade, itemTotal);
         int total = order.getCoupon()
-                .map(coupon -> applyCoupon(member, gradeDiscounted, coupon))
+                .map(coupon -> applyCoupon(grade, gradeDiscounted, coupon))
                 .orElse(gradeDiscounted);
         boolean freeShipping = order.getCoupon()
                 .map(coupon -> coupon.qualifiesFreeShipping(itemTotal))
                 .orElse(false);
-        total += shippingFee(member, total, freeShipping);
+        total += shippingFee(grade, total, freeShipping);
         total -= sundayDiscount(order.getOrderedAt());
         return total;
     }
 
-    private int applyCoupon(Member member, int total, Coupon coupon) {
-        validateCouponUsable(member, coupon);
+    private int applyCoupon(Grade grade, int total, OrderCoupon coupon) {
+        validateCouponUsable(grade, coupon);
         return coupon.applyDiscount(total);
     }
 
-    private void validateCouponUsable(Member member, Coupon coupon) {
-        if (coupon.isFreeShipping() && member.isVip()) {
+    private void validateCouponUsable(Grade grade, OrderCoupon coupon) {
+        if (coupon.isFreeShipping() && grade.isVip()) {
             throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
         }
     }
 
     /** 할인 후 금액이 50,000원 미만이면 배송비 3,000원. VIP와 무료 배송 쿠폰은 면제. */
-    private int shippingFee(Member member, int total, boolean freeShipping) {
-        if (total < 50000 && !member.isVip() && !freeShipping) {
+    private int shippingFee(Grade grade, int total, boolean freeShipping) {
+        if (total < 50000 && !grade.isVip() && !freeShipping) {
             return 3000;
         }
         return 0;

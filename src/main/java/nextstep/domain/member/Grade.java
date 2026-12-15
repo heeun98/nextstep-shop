@@ -4,5 +4,9 @@ package nextstep.domain.member;
 public enum Grade {
     NORMAL,
     GOLD,
-    VIP
+    VIP;
+
+    public boolean isVip() {
+        return this == VIP;
+    }
 }

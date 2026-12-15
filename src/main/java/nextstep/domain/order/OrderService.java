@@ -1,7 +1,6 @@
 package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.domain.coupon.Coupon;
 import nextstep.domain.member.Member;
 import nextstep.domain.product.Product;
 import nextstep.infrastructure.coupon.CouponRepository;
@@ -36,7 +35,7 @@ public class OrderService {
 
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
-        Order order = new Order(member, createOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
+        Order order = new Order(member.getGrade(), createOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
         int total = orderPricingPolicy.apply(order);
 
         paymentClient.pay(member.getCardNo(), total);
@@ -58,10 +57,10 @@ public class OrderService {
         return new OrderLines(lines);
     }
 
-    private Optional<Coupon> findCoupon(String couponCode) {
+    private Optional<OrderCoupon> findCoupon(String couponCode) {
         if (couponCode == null) {
             return Optional.empty();
         }
-        return Optional.of(couponRepository.findByCode(couponCode));
+        return Optional.of(OrderCoupon.from(couponRepository.findByCode(couponCode)));
     }
 }

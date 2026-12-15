@@ -1,29 +1,31 @@
 package nextstep.domain.order;
 
 import lombok.Getter;
-import nextstep.domain.coupon.Coupon;
-import nextstep.domain.member.Member;
+import nextstep.domain.member.Grade;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
-/** 주문. 주문자와 주문 항목, 적용할 쿠폰, 주문 날짜를 묶는다. 아직 저장하지 않는 순수 도메인 모델이다. */
+/**
+ * 주문. 주문 시점의 사실(당시 회원 등급, 상품 스냅샷, 적용 쿠폰, 주문 날짜)을
+ * 값으로 보존한다. 다른 애그리거트를 참조하지 않는 불변 모델이다.
+ */
 @Getter
 public class Order {
 
-    private final Member member;
+    private final Grade memberGrade;    // 주문 당시 회원 등급
     private final OrderLines orderLines;
-    private final Coupon coupon;    // 없으면 null. 밖으로는 Optional로만 나간다.
+    private final OrderCoupon coupon;   // 없으면 null. 밖으로는 Optional로만 나간다.
     private final LocalDate orderedAt;
 
-    public Order(Member member, OrderLines orderLines, Optional<Coupon> coupon, LocalDate orderedAt) {
-        this.member = member;
+    public Order(Grade memberGrade, OrderLines orderLines, Optional<OrderCoupon> coupon, LocalDate orderedAt) {
+        this.memberGrade = memberGrade;
         this.orderLines = orderLines;
         this.coupon = coupon.orElse(null);
         this.orderedAt = orderedAt;
     }
 
-    public Optional<Coupon> getCoupon() {
+    public Optional<OrderCoupon> getCoupon() {
         return Optional.ofNullable(coupon);
     }
 
