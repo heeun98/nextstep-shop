@@ -15,12 +15,12 @@ import java.time.LocalDate;
  */
 @Component
 @RequiredArgsConstructor
-public class OrderPriceCalculator {
+public class OrderPricingPolicy {
 
     private final GradeDiscountPolicy gradeDiscountPolicy;
 
     /** 주문의 최종 결제 금액을 계산한다. */
-    public int calculate(Order order) {
+    public int apply(Order order) {
         Member member = order.getMember();
         int itemTotal = order.itemTotal();
         int gradeDiscounted = gradeDiscountPolicy.apply(member.getGrade(), itemTotal);

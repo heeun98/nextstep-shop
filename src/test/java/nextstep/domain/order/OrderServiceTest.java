@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 주문 흐름(조회 → 금액 계산 → 재고 차감 → 결제 → 메일)을 검증한다.
- * 금액 계산 규칙의 세부 케이스는 OrderPriceCalculatorTest에서 다룬다.
+ * 금액 계산 규칙의 세부 케이스는 OrderPricingPolicyTest에서 다룬다.
  */
 class OrderServiceTest {
 
@@ -32,9 +32,9 @@ class OrderServiceTest {
     private final FakeCouponRepository couponRepository = new FakeCouponRepository();
     private final FakePaymentClient paymentClient = new FakePaymentClient();
     private final FakeEmailSender emailSender = new FakeEmailSender();
-    private final OrderPriceCalculator orderPriceCalculator = new OrderPriceCalculator(new GradeDiscountPolicy());
+    private final OrderPricingPolicy orderPricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy());
     // 평일로 고정한 시계. 일요일 할인 분기를 타지 않는다.
-    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, orderPriceCalculator, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
+    private final OrderService orderService = new OrderService(memberRepository, productRepository, couponRepository, orderPricingPolicy, paymentClient, emailSender, clockOn(DayOfWeek.MONDAY));
 
     @Test
     void 주문하면_할인이_적용된_금액으로_결제하고_완료_메일을_보낸다() {
@@ -70,7 +70,7 @@ class OrderServiceTest {
     @Test
     void 주문한_날짜가_금액_계산에_반영된다() {
         // given
-        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, orderPriceCalculator, paymentClient, emailSender, clockOn(DayOfWeek.SUNDAY));
+        OrderService sundayOrderService = new OrderService(memberRepository, productRepository, couponRepository, orderPricingPolicy, paymentClient, emailSender, clockOn(DayOfWeek.SUNDAY));
         Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 

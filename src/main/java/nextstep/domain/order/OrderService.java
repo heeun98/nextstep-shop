@@ -25,7 +25,7 @@ public class OrderService {
     private final MemberRepository memberRepository;
     private final ProductRepository productRepository;
     private final CouponRepository couponRepository;
-    private final OrderPriceCalculator orderPriceCalculator;
+    private final OrderPricingPolicy orderPricingPolicy;
     private final PaymentClient paymentClient;
     private final EmailSender emailSender;
     private final Clock clock;
@@ -33,7 +33,7 @@ public class OrderService {
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId).orElseThrow();
         Order order = new Order(member, loadOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
-        int total = orderPriceCalculator.calculate(order);
+        int total = orderPricingPolicy.apply(order);
         order.decreaseStocks();
 
         paymentClient.pay(member.getCardNo(), total);

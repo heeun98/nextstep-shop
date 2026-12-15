@@ -21,33 +21,33 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * 주문 금액 계산 규칙 테스트. 리포지토리나 시계 없이 값만 넣어 검증한다.
  */
-class OrderPriceCalculatorTest {
+class OrderPricingPolicyTest {
 
     private static final LocalDate 평일 = dateOn(DayOfWeek.MONDAY);
     private static final LocalDate 일요일 = dateOn(DayOfWeek.SUNDAY);
 
-    private final OrderPriceCalculator calculator = new OrderPriceCalculator(new GradeDiscountPolicy());
+    private final OrderPricingPolicy pricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy());
 
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된다() {
         Member member = aMember().grade(Grade.GOLD).build();
 
         // 60,000 × 0.95 = 57,000. 50,000원 이상이라 배송비 없음
-        assertThat(calculator.calculate(orderOf(member, 60_000, null, 평일))).isEqualTo(57_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 60_000, null, 평일))).isEqualTo(57_000);
     }
 
     @Test
     void 할인_후_금액이_5만원_미만이면_배송비_3000원이_붙는다() {
         Member member = aMember().grade(Grade.NORMAL).build();
 
-        assertThat(calculator.calculate(orderOf(member, 30_000, null, 평일))).isEqualTo(33_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 30_000, null, 평일))).isEqualTo(33_000);
     }
 
     @Test
     void 할인_후_금액이_정확히_5만원이면_배송비가_없다() {
         Member member = aMember().grade(Grade.NORMAL).build();
 
-        assertThat(calculator.calculate(orderOf(member, 50_000, null, 평일))).isEqualTo(50_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 50_000, null, 평일))).isEqualTo(50_000);
     }
 
     @Test
@@ -55,7 +55,7 @@ class OrderPriceCalculatorTest {
         Member member = aMember().grade(Grade.VIP).build();
 
         // 30,000 × 0.9 = 27,000. VIP라 배송비 면제
-        assertThat(calculator.calculate(orderOf(member, 30_000, null, 평일))).isEqualTo(27_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 30_000, null, 평일))).isEqualTo(27_000);
     }
 
     @Test
@@ -63,7 +63,7 @@ class OrderPriceCalculatorTest {
         Member member = aMember().grade(Grade.NORMAL).build();
         Coupon coupon = aCoupon().freeShipping().build();
 
-        assertThat(calculator.calculate(orderOf(member, 30_000, coupon, 평일))).isEqualTo(30_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 30_000, coupon, 평일))).isEqualTo(30_000);
     }
 
     @Test
@@ -72,7 +72,7 @@ class OrderPriceCalculatorTest {
         Coupon coupon = aCoupon().freeShipping().build();
 
         // 쿠폰 미적용이라 배송비 3,000원 부과
-        assertThat(calculator.calculate(orderOf(member, 9_000, coupon, 평일))).isEqualTo(12_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 9_000, coupon, 평일))).isEqualTo(12_000);
     }
 
     @Test
@@ -80,7 +80,7 @@ class OrderPriceCalculatorTest {
         Member member = aMember().grade(Grade.VIP).build();
         Coupon coupon = aCoupon().freeShipping().build();
 
-        assertThatThrownBy(() -> calculator.calculate(orderOf(member, 30_000, coupon, 평일)))
+        assertThatThrownBy(() -> pricingPolicy.apply(orderOf(member, 30_000, coupon, 평일)))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
     }
@@ -90,7 +90,7 @@ class OrderPriceCalculatorTest {
         Member member = aMember().grade(Grade.GOLD).build();
 
         // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
-        assertThat(calculator.calculate(orderOf(member, 60_000, null, 일요일))).isEqualTo(56_000);
+        assertThat(pricingPolicy.apply(orderOf(member, 60_000, null, 일요일))).isEqualTo(56_000);
     }
 
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
