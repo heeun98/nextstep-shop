@@ -18,20 +18,18 @@ public class OrderPricingPolicy {
 
     private final GradeDiscountPolicy gradeDiscountPolicy;
 
-    /** 주문의 최종 결제 금액을 계산한다. */
-    public int apply(Order order) {
-        Grade grade = order.getMemberGrade();
-        int itemTotal = order.itemTotal();
-        int gradeDiscounted = gradeDiscountPolicy.apply(grade, itemTotal);
-        int total = order.getCoupon()
-                .map(coupon -> applyCoupon(grade, gradeDiscounted, coupon))
+    /** 주문의 최종 결제 금액 = 할인된 상품 금액 + 배송비 - 일요일 할인 */
+    public int paymentTotalOf(Order order) {
+        int discountedItemTotal = discountedItemTotal(order);
+        return discountedItemTotal + shippingFee(order, discountedItemTotal) - sundayDiscount(order.getOrderedAt());
+    }
+
+    /** 상품 합계에 등급 할인, 쿠폰 할인을 차례로 적용한 금액. 배송비·일요일 할인은 아직 반영 전이다. */
+    private int discountedItemTotal(Order order) {
+        int gradeDiscounted = gradeDiscountPolicy.apply(order.getMemberGrade(), order.itemTotal());
+        return order.getCoupon()
+                .map(coupon -> applyCoupon(order.getMemberGrade(), gradeDiscounted, coupon))
                 .orElse(gradeDiscounted);
-        boolean freeShipping = order.getCoupon()
-                .map(coupon -> coupon.qualifiesFreeShipping(itemTotal))
-                .orElse(false);
-        total += shippingFee(grade, total, freeShipping);
-        total -= sundayDiscount(order.getOrderedAt());
-        return total;
     }
 
     private int applyCoupon(Grade grade, int total, OrderCoupon coupon) {
@@ -45,12 +43,19 @@ public class OrderPricingPolicy {
         }
     }
 
-    /** 할인 후 금액이 50,000원 미만이면 배송비 3,000원. VIP와 무료 배송 쿠폰은 면제. */
-    private int shippingFee(Grade grade, int total, boolean freeShipping) {
-        if (total < 50000 && !grade.isVip() && !freeShipping) {
-            return 3000;
+    /** 할인된 상품 금액이 50,000원 미만이면 배송비 3,000원. VIP와 무료 배송 쿠폰은 면제. */
+    private int shippingFee(Order order, int discountedItemTotal) {
+        if (discountedItemTotal >= 50000 || order.getMemberGrade().isVip() || hasFreeShipping(order)) {
+            return 0;
         }
-        return 0;
+        return 3000;
+    }
+
+    /** 무료 배송 쿠폰 적용 여부. 할인 전 상품 합계 기준으로 판단한다. */
+    private boolean hasFreeShipping(Order order) {
+        return order.getCoupon()
+                .map(coupon -> coupon.qualifiesFreeShipping(order.itemTotal()))
+                .orElse(false);
     }
 
     private int sundayDiscount(LocalDate orderDate) {

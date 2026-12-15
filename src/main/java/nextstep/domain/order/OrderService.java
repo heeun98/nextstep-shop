@@ -39,7 +39,7 @@ public class OrderService {
 
         Order order = new Order(member.getGrade(), createOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
 
-        int total = orderPricingPolicy.apply(order);
+        int total = orderPricingPolicy.paymentTotalOf(order);
 
         paymentClient.pay(member.getCardNo(), total);
         emailSender.send(member.getEmail(), "주문 완료: " + total);
