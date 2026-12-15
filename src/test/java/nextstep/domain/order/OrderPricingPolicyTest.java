@@ -18,14 +18,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * 주문 금액 계산 규칙 테스트. 리포지토리나 시계 없이 값만 넣어 검증한다.
+ * 주문 금액 계산 규칙의 조합 테스트. 규칙들이 올바른 순서로 합쳐지는지 검증한다.
+ * 배송비 판정의 세부 케이스는 ShippingFeePolicyTest에서, 등급 할인율은
+ * GradeDiscountPolicyTest에서, 쿠폰 할인은 OrderCouponTest에서 다룬다.
  */
 class OrderPricingPolicyTest {
 
     private static final LocalDate 평일 = dateOn(DayOfWeek.MONDAY);
     private static final LocalDate 일요일 = dateOn(DayOfWeek.SUNDAY);
 
-    private final OrderPricingPolicy pricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy());
+    private final OrderPricingPolicy pricingPolicy = new OrderPricingPolicy(new GradeDiscountPolicy(), new ShippingFeePolicy());
 
     @Test
     void 골드_회원은_상품_금액에서_5퍼센트_할인된다() {
@@ -36,42 +38,11 @@ class OrderPricingPolicyTest {
     }
 
     @Test
-    void 할인_후_금액이_5만원_미만이면_배송비_3000원이_붙는다() {
-        Member member = aMember().grade(Grade.NORMAL).build();
+    void 배송비는_할인_전_합계가_아니라_할인_후_금액_기준으로_부과된다() {
+        Member member = aMember().grade(Grade.GOLD).build();
 
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 30_000, null, 평일))).isEqualTo(33_000);
-    }
-
-    @Test
-    void 할인_후_금액이_정확히_5만원이면_배송비가_없다() {
-        Member member = aMember().grade(Grade.NORMAL).build();
-
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 50_000, null, 평일))).isEqualTo(50_000);
-    }
-
-    @Test
-    void VIP는_5만원_미만이어도_배송비가_없다() {
-        Member member = aMember().grade(Grade.VIP).build();
-
-        // 30,000 × 0.9 = 27,000. VIP라 배송비 면제
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 30_000, null, 평일))).isEqualTo(27_000);
-    }
-
-    @Test
-    void 무료_배송_쿠폰을_쓰면_5만원_미만이어도_배송비가_없다() {
-        Member member = aMember().grade(Grade.NORMAL).build();
-        Coupon coupon = aCoupon().freeShipping().build();
-
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 30_000, coupon, 평일))).isEqualTo(30_000);
-    }
-
-    @Test
-    void 상품_합계가_1만원_미만이면_무료_배송_쿠폰이_적용되지_않는다() {
-        Member member = aMember().grade(Grade.NORMAL).build();
-        Coupon coupon = aCoupon().freeShipping().build();
-
-        // 쿠폰 미적용이라 배송비 3,000원 부과
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 9_000, coupon, 평일))).isEqualTo(12_000);
+        // 합계는 52,000원이지만 할인 후 49,400원이라 배송비 3,000원이 붙는다
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 52_000, null, 평일))).isEqualTo(52_400);
     }
 
     @Test
