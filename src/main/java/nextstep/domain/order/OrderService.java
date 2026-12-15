@@ -7,6 +7,7 @@ import nextstep.domain.coupon.CouponRepository;
 import nextstep.domain.member.Member;
 import nextstep.domain.member.MemberRepository;
 import nextstep.domain.product.Product;
+import nextstep.domain.product.ProductNotFoundException;
 import nextstep.domain.product.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,14 +56,16 @@ public class OrderService {
         return new OrderLines(lines);
     }
 
-    /** 주문할 상품들을 조회한다. 존재하지 않는 상품이 있으면 주문할 수 없다. */
+    /** 주문할 상품들을 조회한다. 존재하지 않는 상품이 있으면 누락된 id 전부를 담아 거절한다. */
     private Map<Long, Product> findProducts(List<Long> productIds) {
         Map<Long, Product> products = productRepository.findAllByIdIn(productIds).stream()
                 .collect(Collectors.toMap(Product::getId, Function.identity()));
-        for (Long productId : productIds) {
-            if (!products.containsKey(productId)) {
-                throw new BusinessRuleException("존재하지 않는 상품입니다: " + productId);
-            }
+        List<Long> missingIds = productIds.stream()
+                .distinct()
+                .filter(id -> !products.containsKey(id))
+                .toList();
+        if (!missingIds.isEmpty()) {
+            throw new ProductNotFoundException(missingIds);
         }
         return products;
     }

@@ -103,6 +103,16 @@ class OrderServiceTest {
     }
 
     @Test
+    void 존재하지_않는_상품이_여러_개면_전부_알려준다() {
+        Member member = memberRepository.save(aMember().build());
+        Product product = productRepository.save(aProduct().build());
+
+        assertThatThrownBy(() -> orderService.order(member.getId(), List.of(product.getId(), 998L, 999L), List.of(1, 1, 1), null))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("존재하지 않는 상품입니다: 998, 999");
+    }
+
+    @Test
     void 존재하지_않는_쿠폰으로는_주문할_수_없다() {
         Member member = memberRepository.save(aMember().build());
         Product product = productRepository.save(aProduct().build());
