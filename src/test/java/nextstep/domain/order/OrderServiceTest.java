@@ -1,5 +1,6 @@
 package nextstep.domain.order;
 
+import nextstep.domain.common.BusinessRuleException;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
 import nextstep.domain.product.Product;
@@ -20,6 +21,7 @@ import java.util.List;
 import static nextstep.fixture.MemberBuilder.aMember;
 import static nextstep.fixture.ProductBuilder.aProduct;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 주문 흐름(조회 → 금액 계산 → 재고 차감 → 결제 → 메일)을 검증한다.
@@ -80,6 +82,34 @@ class OrderServiceTest {
         // then
         // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
         assertThat(orderMoney).isEqualTo(56_000);
+    }
+
+    @Test
+    void 존재하지_않는_회원은_주문할_수_없다() {
+        Product product = productRepository.save(aProduct().build());
+
+        assertThatThrownBy(() -> orderService.order(999L, List.of(product.getId()), List.of(1), null))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("존재하지 않는 회원입니다: 999");
+    }
+
+    @Test
+    void 존재하지_않는_상품은_주문할_수_없다() {
+        Member member = memberRepository.save(aMember().build());
+
+        assertThatThrownBy(() -> orderService.order(member.getId(), List.of(999L), List.of(1), null))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("존재하지 않는 상품입니다: 999");
+    }
+
+    @Test
+    void 존재하지_않는_쿠폰으로는_주문할_수_없다() {
+        Member member = memberRepository.save(aMember().build());
+        Product product = productRepository.save(aProduct().build());
+
+        assertThatThrownBy(() -> orderService.order(member.getId(), List.of(product.getId()), List.of(1), "NO-SUCH"))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("존재하지 않는 쿠폰입니다: NO-SUCH");
     }
 
     /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */

@@ -1,5 +1,6 @@
 package nextstep.domain.product;
 
+import nextstep.domain.common.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 import static nextstep.fixture.ProductBuilder.aProduct;
@@ -19,10 +20,10 @@ class ProductTest {
 
     @Test
     void 재고보다_많은_수량은_차감할_수_없다() {
-        Product product = aProduct().stock(2).build();
+        Product product = aProduct().name("코트").stock(2).build();
 
         assertThatThrownBy(() -> product.decreaseStock(3))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessage("재고 부족");
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("재고가 부족합니다: 코트");
     }
 }
