@@ -1,7 +1,19 @@
 package nextstep.fake;
 
 import nextstep.domain.member.Member;
-import nextstep.infrastructure.member.MemberRepository;
+import nextstep.domain.member.MemberRepository;
 
-public class FakeMemberRepository extends FakeJpaRepository<Member> implements MemberRepository {
+import java.util.Optional;
+
+public class FakeMemberRepository extends FakeRepository<Member> implements MemberRepository {
+
+    @Override
+    public Optional<Member> findById(Long id) {
+        return Optional.ofNullable(store.get(id));
+    }
+
+    @Override
+    public Member save(Member member) {
+        return saveWithId(member);
+    }
 }

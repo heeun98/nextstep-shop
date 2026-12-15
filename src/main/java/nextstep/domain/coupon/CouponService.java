@@ -3,7 +3,6 @@ package nextstep.domain.coupon;
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.coupon.Coupon;
 import nextstep.domain.coupon.CouponType;
-import nextstep.infrastructure.coupon.CouponRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

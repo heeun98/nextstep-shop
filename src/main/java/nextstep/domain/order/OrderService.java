@@ -3,11 +3,11 @@ package nextstep.domain.order;
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.member.Member;
 import nextstep.domain.product.Product;
-import nextstep.infrastructure.coupon.CouponRepository;
-import nextstep.infrastructure.member.MemberRepository;
+import nextstep.domain.coupon.CouponRepository;
+import nextstep.domain.member.MemberRepository;
 import nextstep.infrastructure.order.EmailSender;
 import nextstep.infrastructure.order.PaymentClient;
-import nextstep.infrastructure.product.ProductRepository;
+import nextstep.domain.product.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +52,7 @@ public class OrderService {
             Product product = products.get(productIds.get(i));
             int quantity = quantities.get(i);
             product.decreaseStock(quantity);
+            productRepository.save(product);    // 순수 도메인 모델이라 변경감지가 없다. 명시적으로 저장한다.
             lines.add(new OrderLine(product.getName(), product.getPrice(), quantity));
         }
         return new OrderLines(lines);

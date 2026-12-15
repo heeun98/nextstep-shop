@@ -3,7 +3,6 @@ package nextstep.domain.member;
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
-import nextstep.infrastructure.member.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +20,9 @@ public class MemberService {
 
     @Transactional
     public void changeGrade(Long id, Grade grade) {
-        find(id).changeGrade(grade);
+        Member member = find(id);
+        member.changeGrade(grade);
+        memberRepository.save(member);
     }
 
     public Member find(Long id) {

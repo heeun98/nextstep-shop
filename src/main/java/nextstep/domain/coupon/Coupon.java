@@ -1,38 +1,26 @@
 package nextstep.domain.coupon;
 
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-
-@Entity
+/** 쿠폰. JPA에 의존하지 않는 순수 도메인 모델이다. */
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Coupon {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private final String code;
+    private final CouponType type;
+    private final int amount;
+    private final int rate;
 
-    private String code;
-
-    @Enumerated(EnumType.STRING)
-    private CouponType type;
-
-    private int amount;
-
-    private int rate;
-
-    public Coupon(String code, CouponType type, int amount, int rate) {
+    public Coupon(Long id, String code, CouponType type, int amount, int rate) {
+        this.id = id;
         this.code = code;
         this.type = type;
         this.amount = amount;
         this.rate = rate;
+    }
+
+    public Coupon(String code, CouponType type, int amount, int rate) {
+        this(null, code, type, amount, rate);
     }
 }

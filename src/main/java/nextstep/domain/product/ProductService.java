@@ -2,7 +2,6 @@ package nextstep.domain.product;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.product.Product;
-import nextstep.infrastructure.product.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
