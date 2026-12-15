@@ -1,8 +1,7 @@
 package nextstep.domain.coupon;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.domain.coupon.Coupon;
-import nextstep.domain.coupon.CouponType;
+import nextstep.domain.common.BusinessRuleException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +18,7 @@ public class CouponService {
     }
 
     public Coupon find(String code) {
-        return couponRepository.findByCode(code);
+        return couponRepository.findByCode(code)
+                .orElseThrow(() -> new BusinessRuleException("존재하지 않는 쿠폰입니다: " + code));
     }
 }

@@ -36,7 +36,9 @@ public class OrderService {
     public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new BusinessRuleException("존재하지 않는 회원입니다: " + memberId));
+
         Order order = new Order(member.getGrade(), createOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
+
         int total = orderPricingPolicy.apply(order);
 
         paymentClient.pay(member.getCardNo(), total);
@@ -44,33 +46,40 @@ public class OrderService {
         return total;
     }
 
-    /** 재고를 차감하고, 주문 시점의 상품 정보를 스냅샷으로 담은 주문 항목을 만든다. */
     private OrderLines createOrderLines(List<Long> productIds, List<Integer> quantities) {
-        Map<Long, Product> products = productRepository.findAllByIdIn(productIds).stream()
-                .collect(Collectors.toMap(Product::getId, Function.identity()));
+        Map<Long, Product> products = findProducts(productIds);
         List<OrderLine> lines = new ArrayList<>();
         for (int i = 0; i < productIds.size(); i++) {
-            Long productId = productIds.get(i);
-            Product product = products.get(productId);
-            if (product == null) {
-                throw new BusinessRuleException("존재하지 않는 상품입니다: " + productId);
-            }
-            int quantity = quantities.get(i);
-            product.decreaseStock(quantity);
-            productRepository.save(product);    // 순수 도메인 모델이라 변경감지가 없다. 명시적으로 저장한다.
-            lines.add(new OrderLine(product.getName(), product.getPrice(), quantity));
+            lines.add(purchase(products.get(productIds.get(i)), quantities.get(i)));
         }
         return new OrderLines(lines);
+    }
+
+    /** 주문할 상품들을 조회한다. 존재하지 않는 상품이 있으면 주문할 수 없다. */
+    private Map<Long, Product> findProducts(List<Long> productIds) {
+        Map<Long, Product> products = productRepository.findAllByIdIn(productIds).stream()
+                .collect(Collectors.toMap(Product::getId, Function.identity()));
+        for (Long productId : productIds) {
+            if (!products.containsKey(productId)) {
+                throw new BusinessRuleException("존재하지 않는 상품입니다: " + productId);
+            }
+        }
+        return products;
+    }
+
+    /** 재고를 차감하고, 주문 시점의 상품 정보를 스냅샷으로 담은 주문 항목을 만든다. */
+    private OrderLine purchase(Product product, int quantity) {
+        product.decreaseStock(quantity);
+        productRepository.save(product);    // 순수 도메인 모델이라 변경감지가 없다. 명시적으로 저장한다.
+        return new OrderLine(product.getName(), product.getPrice(), quantity);
     }
 
     private Optional<OrderCoupon> findCoupon(String couponCode) {
         if (couponCode == null) {
             return Optional.empty();
         }
-        Coupon coupon = couponRepository.findByCode(couponCode);
-        if (coupon == null) {
-            throw new BusinessRuleException("존재하지 않는 쿠폰입니다: " + couponCode);
-        }
+        Coupon coupon = couponRepository.findByCode(couponCode)
+                .orElseThrow(() -> new BusinessRuleException("존재하지 않는 쿠폰입니다: " + couponCode));
         return Optional.of(OrderCoupon.from(coupon));
     }
 }
