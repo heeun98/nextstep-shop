@@ -31,9 +31,4 @@ public class OrderCoupon {
         if (type == CouponType.FIXED_RATE) return total - total * rate / 100;
         return total;
     }
-
-    /** 무료 배송 적용 여부. 상품 합계가 10,000원 미만이면 적용하지 않는다. */
-    public boolean qualifiesFreeShipping(int itemTotal) {
-        return isFreeShipping() && itemTotal >= 10000;
-    }
 }

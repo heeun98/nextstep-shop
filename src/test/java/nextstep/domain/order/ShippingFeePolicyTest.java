@@ -48,9 +48,16 @@ class ShippingFeePolicyTest {
 
     @Test
     void 상품_합계가_1만원_미만이면_무료_배송_쿠폰이_적용되지_않는다() {
-        Order order = orderOf(Grade.NORMAL, 9_000, aCoupon().freeShipping().build());
+        Order order = orderOf(Grade.NORMAL, 9_999, aCoupon().freeShipping().build());
 
-        assertThat(shippingFeePolicy.fee(order, 9_000)).isEqualTo(3_000);
+        assertThat(shippingFeePolicy.fee(order, 9_999)).isEqualTo(3_000);
+    }
+
+    @Test
+    void 상품_합계가_정확히_1만원이면_무료_배송_쿠폰이_적용된다() {
+        Order order = orderOf(Grade.NORMAL, 10_000, aCoupon().freeShipping().build());
+
+        assertThat(shippingFeePolicy.fee(order, 10_000)).isZero();
     }
 
     @Test

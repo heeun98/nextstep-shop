@@ -27,12 +27,4 @@ class OrderCouponTest {
 
         assertThat(coupon.applyDiscount(30_000)).isEqualTo(30_000);
     }
-
-    @Test
-    void 무료_배송은_상품_합계가_1만원_이상일_때만_적용된다() {
-        OrderCoupon coupon = aCoupon().freeShipping().buildForOrder();
-
-        assertThat(coupon.qualifiesFreeShipping(10_000)).isTrue();
-        assertThat(coupon.qualifiesFreeShipping(9_999)).isFalse();
-    }
 }
