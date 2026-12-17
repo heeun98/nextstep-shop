@@ -8,7 +8,6 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
-import java.util.Optional;
 
 import static nextstep.fixture.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,7 +52,7 @@ class OrderPricingPolicyTest {
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
     private static Order orderOf(Member member, int itemTotal, AppliedCoupon coupon, LocalDate orderedAt) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon), orderedAt);
+        return new Order(member.getGrade(), orderLines, coupon, orderedAt);
     }
 
     /** 원하는 요일의 날짜를 만든다. 날짜 자체는 의미 없다. */

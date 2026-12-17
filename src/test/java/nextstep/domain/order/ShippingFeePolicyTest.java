@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import static nextstep.fixture.CouponBuilder.aCoupon;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +69,6 @@ class ShippingFeePolicyTest {
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. 날짜는 배송비 판정과 무관하다. */
     private static Order orderOf(Grade grade, int itemTotal, AppliedCoupon coupon) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(grade, orderLines, Optional.ofNullable(coupon), LocalDate.of(2026, 1, 1));
+        return new Order(grade, orderLines, coupon, LocalDate.of(2026, 1, 1));
     }
 }

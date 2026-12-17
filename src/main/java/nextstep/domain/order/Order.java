@@ -18,10 +18,10 @@ public class Order {
     private final AppliedCoupon appliedCoupon;  // 없으면 null. 밖으로는 Optional로만 나간다.
     private final LocalDate orderedAt;
 
-    public Order(Grade memberGrade, OrderLines orderLines, Optional<AppliedCoupon> appliedCoupon, LocalDate orderedAt) {
+    public Order(Grade memberGrade, OrderLines orderLines, AppliedCoupon appliedCoupon, LocalDate orderedAt) {
         this.memberGrade = memberGrade;
         this.orderLines = orderLines;
-        this.appliedCoupon = appliedCoupon.orElse(null);
+        this.appliedCoupon = appliedCoupon;
         this.orderedAt = orderedAt;
     }
 

@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @Service
 @Transactional
@@ -34,7 +33,7 @@ public class OrderService {
     public int order(OrderCommand command) {
         Member member = memberReader.read(command.memberId());
         OrderLines orderLines = purchaseAll(command.items());
-        Optional<AppliedCoupon> coupon = couponApplier.apply(member.getGrade(), command.couponCode());
+        AppliedCoupon coupon = couponApplier.apply(member.getGrade(), command.couponCode()).orElse(null);
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
         int total = orderPricingPolicy.paymentTotalOf(order);
         paymentClient.pay(member.getCardNo(), total);
