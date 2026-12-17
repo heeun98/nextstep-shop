@@ -3,6 +3,7 @@ package nextstep.infrastructure.coupon;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import nextstep.domain.coupon.Coupon;
+import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.coupon.CouponType;
 
 import javax.persistence.Entity;
@@ -40,11 +41,19 @@ public class CouponEntity {
         this.rate = rate;
     }
 
+    /** 도메인의 혜택 값을 테이블의 평평한 type·amount·rate 컬럼으로 편다. */
     static CouponEntity from(Coupon coupon) {
-        return new CouponEntity(coupon.getId(), coupon.getCode(), coupon.getType(), coupon.getAmount(), coupon.getRate());
+        return switch (coupon.getBenefit()) {
+            case CouponBenefit.FixedAmountDiscount discount ->
+                    new CouponEntity(coupon.getId(), coupon.getCode(), CouponType.FIXED_AMOUNT, discount.amount(), 0);
+            case CouponBenefit.FixedRateDiscount discount ->
+                    new CouponEntity(coupon.getId(), coupon.getCode(), CouponType.FIXED_RATE, 0, discount.rate());
+            case CouponBenefit.FreeShipping ignored ->
+                    new CouponEntity(coupon.getId(), coupon.getCode(), CouponType.FREE_SHIPPING, 0, 0);
+        };
     }
 
     Coupon toDomain() {
-        return new Coupon(id, code, type, amount, rate);
+        return new Coupon(id, code, CouponBenefit.from(type, amount, rate));
     }
 }

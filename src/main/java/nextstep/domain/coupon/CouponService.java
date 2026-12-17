@@ -14,7 +14,7 @@ public class CouponService {
 
     @Transactional
     public String register(String code, CouponType type, int amount, int rate) {
-        return couponRepository.save(new Coupon(code, type, amount, rate)).getCode();
+        return couponRepository.save(new Coupon(code, CouponBenefit.from(type, amount, rate))).getCode();
     }
 
     public Coupon find(String code) {

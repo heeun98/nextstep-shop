@@ -3,7 +3,8 @@ package nextstep.domain.coupon;
 /**
  * 쿠폰이 주는 혜택. 쿠폰 애그리거트와 달리 생명주기가 없는 불변 값이라
  * 다른 도메인(주문)이 주문 시점의 혜택을 값으로 보존할 수 있다.
- * 타입 분기는 {@link #from} 한곳에만 두고, 종류별 계산은 각 구현이 가진다.
+ * 경계(DB, API)의 평평한 type·amount·rate를 도메인 값으로 부풀리는 입구는
+ * {@link #from} 한곳뿐이고, 종류별 계산은 각 구현이 가진다.
  */
 public sealed interface CouponBenefit {
 
@@ -14,10 +15,10 @@ public sealed interface CouponBenefit {
         return false;
     }
 
-    static CouponBenefit from(Coupon coupon) {
-        return switch (coupon.getType()) {
-            case FIXED_AMOUNT -> new FixedAmountDiscount(coupon.getAmount());
-            case FIXED_RATE -> new FixedRateDiscount(coupon.getRate());
+    static CouponBenefit from(CouponType type, int amount, int rate) {
+        return switch (type) {
+            case FIXED_AMOUNT -> new FixedAmountDiscount(amount);
+            case FIXED_RATE -> new FixedRateDiscount(rate);
             case FREE_SHIPPING -> new FreeShipping();
         };
     }

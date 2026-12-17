@@ -67,7 +67,7 @@ class OrderPricingPolicyTest {
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
     private static Order orderOf(Member member, int itemTotal, Coupon coupon, LocalDate orderedAt) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon).map(CouponBenefit::from), orderedAt);
+        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon).map(Coupon::getBenefit), orderedAt);
     }
 
     /** 원하는 요일의 날짜를 만든다. 날짜 자체는 의미 없다. */

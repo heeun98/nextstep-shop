@@ -72,6 +72,6 @@ class ShippingFeePolicyTest {
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. 날짜는 배송비 판정과 무관하다. */
     private static Order orderOf(Grade grade, int itemTotal, Coupon coupon) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(grade, orderLines, Optional.ofNullable(coupon).map(CouponBenefit::from), LocalDate.of(2026, 1, 1));
+        return new Order(grade, orderLines, Optional.ofNullable(coupon).map(Coupon::getBenefit), LocalDate.of(2026, 1, 1));
     }
 }

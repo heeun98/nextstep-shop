@@ -62,6 +62,6 @@ public class OrderService {
         if (couponCode == null) {
             return Optional.empty();
         }
-        return Optional.of(CouponBenefit.from(couponReader.read(couponCode)));
+        return Optional.of(couponReader.read(couponCode).getBenefit());
     }
 }

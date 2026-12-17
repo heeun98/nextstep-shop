@@ -51,11 +51,11 @@ public class CouponBuilder {
     }
 
     public Coupon build() {
-        return new Coupon(code, type, amount, rate);
+        return new Coupon(code, CouponBenefit.from(type, amount, rate));
     }
 
     /** 쿠폰이 주는 혜택 값으로 만든다. */
     public CouponBenefit buildBenefit() {
-        return CouponBenefit.from(build());
+        return CouponBenefit.from(type, amount, rate);
     }
 }
