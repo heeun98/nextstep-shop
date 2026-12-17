@@ -1,7 +1,6 @@
 package nextstep.domain.order;
 
 import lombok.Getter;
-import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.member.Grade;
 
 import java.time.LocalDate;
@@ -16,18 +15,18 @@ public class Order {
 
     private final Grade memberGrade;    // 주문 당시 회원 등급
     private final OrderLines orderLines;
-    private final CouponBenefit coupon; // 없으면 null. 밖으로는 Optional로만 나간다.
+    private final AppliedCoupon appliedCoupon;  // 없으면 null. 밖으로는 Optional로만 나간다.
     private final LocalDate orderedAt;
 
-    public Order(Grade memberGrade, OrderLines orderLines, Optional<CouponBenefit> coupon, LocalDate orderedAt) {
+    public Order(Grade memberGrade, OrderLines orderLines, Optional<AppliedCoupon> appliedCoupon, LocalDate orderedAt) {
         this.memberGrade = memberGrade;
         this.orderLines = orderLines;
-        this.coupon = coupon.orElse(null);
+        this.appliedCoupon = appliedCoupon.orElse(null);
         this.orderedAt = orderedAt;
     }
 
-    public Optional<CouponBenefit> getCoupon() {
-        return Optional.ofNullable(coupon);
+    public Optional<AppliedCoupon> getAppliedCoupon() {
+        return Optional.ofNullable(appliedCoupon);
     }
 
     /** 상품 금액 합계 (할인 전) */

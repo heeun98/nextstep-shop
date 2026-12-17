@@ -1,7 +1,5 @@
 package nextstep.domain.order;
 
-import nextstep.domain.coupon.Coupon;
-import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.member.Grade;
 import org.junit.jupiter.api.Test;
 
@@ -42,21 +40,21 @@ class ShippingFeePolicyTest {
 
     @Test
     void 무료_배송_쿠폰이_있으면_5만원_미만이어도_배송비가_없다() {
-        Order order = orderOf(Grade.NORMAL, 30_000, aCoupon().freeShipping().build());
+        Order order = orderOf(Grade.NORMAL, 30_000, aCoupon().freeShipping().buildApplied());
 
         assertThat(shippingFeePolicy.fee(order, 30_000)).isZero();
     }
 
     @Test
     void 상품_합계가_1만원_미만이면_무료_배송_쿠폰이_적용되지_않는다() {
-        Order order = orderOf(Grade.NORMAL, 9_999, aCoupon().freeShipping().build());
+        Order order = orderOf(Grade.NORMAL, 9_999, aCoupon().freeShipping().buildApplied());
 
         assertThat(shippingFeePolicy.fee(order, 9_999)).isEqualTo(3_000);
     }
 
     @Test
     void 상품_합계가_정확히_1만원이면_무료_배송_쿠폰이_적용된다() {
-        Order order = orderOf(Grade.NORMAL, 10_000, aCoupon().freeShipping().build());
+        Order order = orderOf(Grade.NORMAL, 10_000, aCoupon().freeShipping().buildApplied());
 
         assertThat(shippingFeePolicy.fee(order, 10_000)).isZero();
     }
@@ -70,8 +68,8 @@ class ShippingFeePolicyTest {
     }
 
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. 날짜는 배송비 판정과 무관하다. */
-    private static Order orderOf(Grade grade, int itemTotal, Coupon coupon) {
+    private static Order orderOf(Grade grade, int itemTotal, AppliedCoupon coupon) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(grade, orderLines, Optional.ofNullable(coupon).map(Coupon::getBenefit), LocalDate.of(2026, 1, 1));
+        return new Order(grade, orderLines, Optional.ofNullable(coupon), LocalDate.of(2026, 1, 1));
     }
 }

@@ -1,7 +1,7 @@
 package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.domain.coupon.CouponBenefit;
+import nextstep.domain.coupon.Coupon;
 import nextstep.domain.coupon.CouponReader;
 import nextstep.domain.member.Member;
 import nextstep.domain.member.MemberReader;
@@ -58,10 +58,11 @@ public class OrderService {
         return new OrderLine(product.getName(), product.getPrice(), quantity);
     }
 
-    private Optional<CouponBenefit> findCoupon(String couponCode) {
+    private Optional<AppliedCoupon> findCoupon(String couponCode) {
         if (couponCode == null) {
             return Optional.empty();
         }
-        return Optional.of(couponReader.read(couponCode).getBenefit());
+        Coupon coupon = couponReader.read(couponCode);
+        return Optional.of(new AppliedCoupon(coupon.getCode(), coupon.getBenefit()));
     }
 }

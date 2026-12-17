@@ -1,8 +1,6 @@
 package nextstep.domain.order;
 
 import nextstep.domain.common.BusinessRuleException;
-import nextstep.domain.coupon.Coupon;
-import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
 import org.junit.jupiter.api.Test;
@@ -49,7 +47,7 @@ class OrderPricingPolicyTest {
     @Test
     void VIP는_무료_배송_쿠폰을_사용할_수_없다() {
         Member member = aMember().grade(Grade.VIP).build();
-        Coupon coupon = aCoupon().freeShipping().build();
+        AppliedCoupon coupon = aCoupon().freeShipping().buildApplied();
 
         assertThatThrownBy(() -> pricingPolicy.paymentTotalOf(orderOf(member, 30_000, coupon, 평일)))
                 .isInstanceOf(BusinessRuleException.class)
@@ -65,9 +63,9 @@ class OrderPricingPolicyTest {
     }
 
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
-    private static Order orderOf(Member member, int itemTotal, Coupon coupon, LocalDate orderedAt) {
+    private static Order orderOf(Member member, int itemTotal, AppliedCoupon coupon, LocalDate orderedAt) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon).map(Coupon::getBenefit), orderedAt);
+        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon), orderedAt);
     }
 
     /** 원하는 요일의 날짜를 만든다. 날짜 자체는 의미 없다. */

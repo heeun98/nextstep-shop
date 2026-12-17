@@ -3,6 +3,7 @@ package nextstep.fixture;
 import nextstep.domain.coupon.Coupon;
 import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.coupon.CouponType;
+import nextstep.domain.order.AppliedCoupon;
 
 /**
  * 테스트용 쿠폰 빌더. 쿠폰 종류는 빌더 안에 숨긴다.
@@ -57,5 +58,10 @@ public class CouponBuilder {
     /** 쿠폰이 주는 혜택 값으로 만든다. */
     public CouponBenefit buildBenefit() {
         return CouponBenefit.from(type, amount, rate);
+    }
+
+    /** 주문에 적용한 쿠폰 기록으로 만든다. */
+    public AppliedCoupon buildApplied() {
+        return new AppliedCoupon(code, buildBenefit());
     }
 }

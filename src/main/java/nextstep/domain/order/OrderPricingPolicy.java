@@ -2,7 +2,6 @@ package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.common.BusinessRuleException;
-import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.member.Grade;
 import org.springframework.stereotype.Component;
 
@@ -27,18 +26,18 @@ public class OrderPricingPolicy {
     /** 상품 합계에 등급 할인, 쿠폰 할인을 차례로 적용한 금액. 배송비·일요일 할인은 아직 반영 전이다. */
     private int discountedItemTotal(Order order) {
         int gradeDiscounted = gradeDiscountPolicy.apply(order.getMemberGrade(), order.itemTotal());
-        return order.getCoupon()
+        return order.getAppliedCoupon()
                 .map(coupon -> applyCoupon(order.getMemberGrade(), gradeDiscounted, coupon))
                 .orElse(gradeDiscounted);
     }
 
-    private int applyCoupon(Grade grade, int total, CouponBenefit coupon) {
+    private int applyCoupon(Grade grade, int total, AppliedCoupon coupon) {
         validateCouponUsable(grade, coupon);
-        return coupon.applyDiscount(total);
+        return coupon.benefit().applyDiscount(total);
     }
 
-    private void validateCouponUsable(Grade grade, CouponBenefit coupon) {
-        if (coupon.isFreeShipping() && grade.isVip()) {
+    private void validateCouponUsable(Grade grade, AppliedCoupon coupon) {
+        if (coupon.benefit().isFreeShipping() && grade.isVip()) {
             throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
         }
     }

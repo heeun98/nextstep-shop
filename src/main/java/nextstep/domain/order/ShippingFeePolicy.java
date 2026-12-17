@@ -1,6 +1,5 @@
 package nextstep.domain.order;
 
-import nextstep.domain.coupon.CouponBenefit;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,7 +18,7 @@ public class ShippingFeePolicy {
 
     /** 무료 배송 쿠폰 적용 여부. 할인 전 상품 합계가 10,000원 이상일 때만 적용한다. */
     private boolean hasFreeShipping(Order order) {
-        return (order.getCoupon().map(CouponBenefit::isFreeShipping).orElse(false))
+        return (order.getAppliedCoupon().map(coupon -> coupon.benefit().isFreeShipping()).orElse(false))
                 && order.itemTotal() >= 10000;
     }
 }
