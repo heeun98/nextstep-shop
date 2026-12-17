@@ -1,8 +1,6 @@
 package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.domain.coupon.Coupon;
-import nextstep.domain.coupon.CouponReader;
 import nextstep.domain.member.Member;
 import nextstep.domain.member.MemberReader;
 import nextstep.domain.order.OrderCommand.OrderItem;
@@ -27,7 +25,7 @@ public class OrderService {
     private final MemberReader memberReader;
     private final ProductReader productReader;
     private final ProductRepository productRepository;
-    private final CouponReader couponReader;
+    private final CouponApplier couponApplier;
     private final OrderPricingPolicy orderPricingPolicy;
     private final PaymentClient paymentClient;
     private final EmailSender emailSender;
@@ -35,14 +33,16 @@ public class OrderService {
 
     public int order(OrderCommand command) {
         Member member = memberReader.read(command.memberId());
-        Order order = new Order(member.getGrade(), createOrderLines(command.items()), findCoupon(command.couponCode()), LocalDate.now(clock));
+        OrderLines orderLines = purchaseAll(command.items());
+        Optional<AppliedCoupon> coupon = couponApplier.apply(member.getGrade(), command.couponCode());
+        Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
         int total = orderPricingPolicy.paymentTotalOf(order);
         paymentClient.pay(member.getCardNo(), total);
         emailSender.send(member.getEmail(), "주문 완료: " + total);
         return total;
     }
 
-    private OrderLines createOrderLines(List<OrderItem> items) {
+    private OrderLines purchaseAll(List<OrderItem> items) {
         Map<Long, Product> products = productReader.readAllByIds(items.stream().map(OrderItem::productId).toList());
         List<OrderLine> lines = new ArrayList<>();
         for (OrderItem item : items) {
@@ -56,13 +56,5 @@ public class OrderService {
         product.decreaseStock(quantity);
         productRepository.save(product);    // 순수 도메인 모델이라 변경감지가 없다. 명시적으로 저장한다.
         return new OrderLine(product.getName(), product.getPrice(), quantity);
-    }
-
-    private Optional<AppliedCoupon> findCoupon(String couponCode) {
-        if (couponCode == null) {
-            return Optional.empty();
-        }
-        Coupon coupon = couponReader.read(couponCode);
-        return Optional.of(new AppliedCoupon(coupon.getCode(), coupon.getBenefit()));
     }
 }

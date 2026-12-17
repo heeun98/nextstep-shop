@@ -1,6 +1,5 @@
 package nextstep.domain.order;
 
-import nextstep.domain.common.BusinessRuleException;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
 import org.junit.jupiter.api.Test;
@@ -11,15 +10,14 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Optional;
 
-import static nextstep.fixture.CouponBuilder.aCoupon;
 import static nextstep.fixture.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 주문 금액 계산 규칙의 조합 테스트. 규칙들이 올바른 순서로 합쳐지는지 검증한다.
  * 배송비 판정의 세부 케이스는 ShippingFeePolicyTest에서, 등급 할인율은
- * GradeDiscountPolicyTest에서, 쿠폰 할인은 CouponBenefitTest에서 다룬다.
+ * GradeDiscountPolicyTest에서, 쿠폰 할인은 CouponBenefitTest에서,
+ * 쿠폰 사용 자격은 CouponUsagePolicyTest에서 다룬다.
  */
 class OrderPricingPolicyTest {
 
@@ -42,16 +40,6 @@ class OrderPricingPolicyTest {
 
         // 합계는 52,000원이지만 할인 후 49,400원이라 배송비 3,000원이 붙는다
         assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 52_000, null, 평일))).isEqualTo(52_400);
-    }
-
-    @Test
-    void VIP는_무료_배송_쿠폰을_사용할_수_없다() {
-        Member member = aMember().grade(Grade.VIP).build();
-        AppliedCoupon coupon = aCoupon().freeShipping().buildApplied();
-
-        assertThatThrownBy(() -> pricingPolicy.paymentTotalOf(orderOf(member, 30_000, coupon, 평일)))
-                .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
     }
 
     @Test

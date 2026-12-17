@@ -2,6 +2,7 @@ package nextstep.domain.order;
 
 import nextstep.domain.common.BusinessRuleException;
 import nextstep.domain.coupon.CouponReader;
+import nextstep.domain.coupon.CouponUsagePolicy;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
 import nextstep.domain.member.MemberReader;
@@ -21,6 +22,7 @@ import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
+import static nextstep.fixture.CouponBuilder.aCoupon;
 import static nextstep.fixture.MemberBuilder.aMember;
 import static nextstep.fixture.ProductBuilder.aProduct;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -125,6 +127,18 @@ class OrderServiceTest {
                 .hasMessage("존재하지 않는 쿠폰입니다: NO-SUCH");
     }
 
+    @Test
+    void 사용_자격이_없는_쿠폰이면_결제_전에_주문이_거부된다() {
+        Member member = memberRepository.save(aMember().grade(Grade.VIP).build());
+        Product product = productRepository.save(aProduct().build());
+        couponRepository.save(aCoupon().code("FREE").freeShipping().build());
+
+        assertThatThrownBy(() -> orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), "FREE")))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
+        assertThat(paymentClient.payRequests()).isEmpty();
+    }
+
     /** 평행 리스트를 상품·수량 쌍으로 묶은 주문 커맨드를 만든다. */
     private static OrderCommand command(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
         List<OrderCommand.OrderItem> items = new java.util.ArrayList<>();
@@ -136,8 +150,9 @@ class OrderServiceTest {
 
     /** 원하는 요일로 고정한 주문 서비스를 조립한다. */
     private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
+        CouponApplier couponApplier = new CouponApplier(new CouponReader(couponRepository), new CouponUsagePolicy());
         return new OrderService(new MemberReader(memberRepository), new ProductReader(productRepository), productRepository,
-                new CouponReader(couponRepository), orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
+                couponApplier, orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
     /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */

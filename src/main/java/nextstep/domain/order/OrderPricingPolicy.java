@@ -1,12 +1,11 @@
 package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.domain.common.BusinessRuleException;
-import nextstep.domain.member.Grade;
 import org.springframework.stereotype.Component;
 
 /**
  * 주문 금액 계산 규칙. 등급·쿠폰 할인과 배송비, 일요일 할인을 적용한다.
+ * 쿠폰 사용 자격은 주문에 쿠폰을 적용하는 시점에 이미 검증됐다고 전제한다.
  * 리포지토리나 시계에 의존하지 않는 순수 계산이라 값만 넣어 테스트할 수 있다.
  */
 @Component
@@ -27,18 +26,7 @@ public class OrderPricingPolicy {
     private int discountedItemTotal(Order order) {
         int gradeDiscounted = gradeDiscountPolicy.apply(order.getMemberGrade(), order.itemTotal());
         return order.getAppliedCoupon()
-                .map(coupon -> applyCoupon(order.getMemberGrade(), gradeDiscounted, coupon))
+                .map(coupon -> coupon.benefit().applyDiscount(gradeDiscounted))
                 .orElse(gradeDiscounted);
-    }
-
-    private int applyCoupon(Grade grade, int total, AppliedCoupon coupon) {
-        validateCouponUsable(grade, coupon);
-        return coupon.benefit().applyDiscount(total);
-    }
-
-    private void validateCouponUsable(Grade grade, AppliedCoupon coupon) {
-        if (coupon.benefit().isFreeShipping() && grade.isVip()) {
-            throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
-        }
     }
 }
