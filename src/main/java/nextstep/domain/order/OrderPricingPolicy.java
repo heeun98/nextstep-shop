@@ -2,6 +2,7 @@ package nextstep.domain.order;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.domain.common.BusinessRuleException;
+import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.member.Grade;
 import org.springframework.stereotype.Component;
 
@@ -31,12 +32,12 @@ public class OrderPricingPolicy {
                 .orElse(gradeDiscounted);
     }
 
-    private int applyCoupon(Grade grade, int total, OrderCoupon coupon) {
+    private int applyCoupon(Grade grade, int total, CouponBenefit coupon) {
         validateCouponUsable(grade, coupon);
         return coupon.applyDiscount(total);
     }
 
-    private void validateCouponUsable(Grade grade, OrderCoupon coupon) {
+    private void validateCouponUsable(Grade grade, CouponBenefit coupon) {
         if (coupon.isFreeShipping() && grade.isVip()) {
             throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
         }

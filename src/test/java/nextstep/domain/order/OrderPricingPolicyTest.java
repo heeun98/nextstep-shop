@@ -2,6 +2,7 @@ package nextstep.domain.order;
 
 import nextstep.domain.common.BusinessRuleException;
 import nextstep.domain.coupon.Coupon;
+import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.member.Grade;
 import nextstep.domain.member.Member;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * 주문 금액 계산 규칙의 조합 테스트. 규칙들이 올바른 순서로 합쳐지는지 검증한다.
  * 배송비 판정의 세부 케이스는 ShippingFeePolicyTest에서, 등급 할인율은
- * GradeDiscountPolicyTest에서, 쿠폰 할인은 OrderCouponTest에서 다룬다.
+ * GradeDiscountPolicyTest에서, 쿠폰 할인은 CouponBenefitTest에서 다룬다.
  */
 class OrderPricingPolicyTest {
 
@@ -66,7 +67,7 @@ class OrderPricingPolicyTest {
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */
     private static Order orderOf(Member member, int itemTotal, Coupon coupon, LocalDate orderedAt) {
         OrderLines orderLines = new OrderLines(List.of(new OrderLine("티셔츠", itemTotal, 1)));
-        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon).map(OrderCoupon::from), orderedAt);
+        return new Order(member.getGrade(), orderLines, Optional.ofNullable(coupon).map(CouponBenefit::from), orderedAt);
     }
 
     /** 원하는 요일의 날짜를 만든다. 날짜 자체는 의미 없다. */

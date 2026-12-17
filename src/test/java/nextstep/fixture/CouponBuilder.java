@@ -1,8 +1,8 @@
 package nextstep.fixture;
 
 import nextstep.domain.coupon.Coupon;
+import nextstep.domain.coupon.CouponBenefit;
 import nextstep.domain.coupon.CouponType;
-import nextstep.domain.order.OrderCoupon;
 
 /**
  * 테스트용 쿠폰 빌더. 쿠폰 종류는 빌더 안에 숨긴다.
@@ -54,8 +54,8 @@ public class CouponBuilder {
         return new Coupon(code, type, amount, rate);
     }
 
-    /** 주문 시점 스냅샷 형태로 만든다. */
-    public OrderCoupon buildForOrder() {
-        return new OrderCoupon(type, amount, rate);
+    /** 쿠폰이 주는 혜택 값으로 만든다. */
+    public CouponBenefit buildBenefit() {
+        return CouponBenefit.from(build());
     }
 }
