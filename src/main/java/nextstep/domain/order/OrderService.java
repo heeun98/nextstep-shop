@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import nextstep.domain.coupon.CouponReader;
 import nextstep.domain.member.Member;
 import nextstep.domain.member.MemberReader;
+import nextstep.domain.order.OrderCommand.OrderItem;
 import nextstep.domain.product.Product;
 import nextstep.domain.product.ProductReader;
 import nextstep.domain.product.ProductRepository;
@@ -31,23 +32,20 @@ public class OrderService {
     private final EmailSender emailSender;
     private final Clock clock;
 
-    public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
-        Member member = memberReader.read(memberId);
-
-        Order order = new Order(member.getGrade(), createOrderLines(productIds, quantities), findCoupon(couponCode), LocalDate.now(clock));
-
+    public int order(OrderCommand command) {
+        Member member = memberReader.read(command.memberId());
+        Order order = new Order(member.getGrade(), createOrderLines(command.items()), findCoupon(command.couponCode()), LocalDate.now(clock));
         int total = orderPricingPolicy.paymentTotalOf(order);
-
         paymentClient.pay(member.getCardNo(), total);
         emailSender.send(member.getEmail(), "주문 완료: " + total);
         return total;
     }
 
-    private OrderLines createOrderLines(List<Long> productIds, List<Integer> quantities) {
-        Map<Long, Product> products = productReader.readAllByIds(productIds);
+    private OrderLines createOrderLines(List<OrderItem> items) {
+        Map<Long, Product> products = productReader.readAllByIds(items.stream().map(OrderItem::productId).toList());
         List<OrderLine> lines = new ArrayList<>();
-        for (int i = 0; i < productIds.size(); i++) {
-            lines.add(purchase(products.get(productIds.get(i)), quantities.get(i)));
+        for (OrderItem item : items) {
+            lines.add(purchase(products.get(item.productId()), item.quantity()));
         }
         return new OrderLines(lines);
     }

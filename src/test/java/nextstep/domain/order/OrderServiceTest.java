@@ -48,7 +48,7 @@ class OrderServiceTest {
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 
         // when
-        int orderMoney = orderService.order(member.getId(), List.of(product.getId()), List.of(1), null);
+        int orderMoney = orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
 
         // then
         // 60,000 × 0.95 = 57,000. 50,000원 이상이라 배송비 없음
@@ -66,7 +66,7 @@ class OrderServiceTest {
         Product product = productRepository.save(aProduct().name("코트").price(60_000).stock(5).build());
 
         // when
-        orderService.order(member.getId(), List.of(product.getId()), List.of(2), null);
+        orderService.order(command(member.getId(), List.of(product.getId()), List.of(2), null));
 
         // then
         assertThat(product.getStock()).isEqualTo(3);
@@ -80,7 +80,7 @@ class OrderServiceTest {
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 
         // when
-        int orderMoney = sundayOrderService.order(member.getId(), List.of(product.getId()), List.of(1), null);
+        int orderMoney = sundayOrderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
 
         // then
         // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
@@ -91,7 +91,7 @@ class OrderServiceTest {
     void 존재하지_않는_회원은_주문할_수_없다() {
         Product product = productRepository.save(aProduct().build());
 
-        assertThatThrownBy(() -> orderService.order(999L, List.of(product.getId()), List.of(1), null))
+        assertThatThrownBy(() -> orderService.order(command(999L, List.of(product.getId()), List.of(1), null)))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("존재하지 않는 회원입니다: 999");
     }
@@ -100,7 +100,7 @@ class OrderServiceTest {
     void 존재하지_않는_상품은_주문할_수_없다() {
         Member member = memberRepository.save(aMember().build());
 
-        assertThatThrownBy(() -> orderService.order(member.getId(), List.of(999L), List.of(1), null))
+        assertThatThrownBy(() -> orderService.order(command(member.getId(), List.of(999L), List.of(1), null)))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("존재하지 않는 상품입니다: 999");
     }
@@ -110,7 +110,7 @@ class OrderServiceTest {
         Member member = memberRepository.save(aMember().build());
         Product product = productRepository.save(aProduct().build());
 
-        assertThatThrownBy(() -> orderService.order(member.getId(), List.of(product.getId(), 998L, 999L), List.of(1, 1, 1), null))
+        assertThatThrownBy(() -> orderService.order(command(member.getId(), List.of(product.getId(), 998L, 999L), List.of(1, 1, 1), null)))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("존재하지 않는 상품입니다: 998, 999");
     }
@@ -120,9 +120,18 @@ class OrderServiceTest {
         Member member = memberRepository.save(aMember().build());
         Product product = productRepository.save(aProduct().build());
 
-        assertThatThrownBy(() -> orderService.order(member.getId(), List.of(product.getId()), List.of(1), "NO-SUCH"))
+        assertThatThrownBy(() -> orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), "NO-SUCH")))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("존재하지 않는 쿠폰입니다: NO-SUCH");
+    }
+
+    /** 평행 리스트를 상품·수량 쌍으로 묶은 주문 커맨드를 만든다. */
+    private static OrderCommand command(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
+        List<OrderCommand.OrderItem> items = new java.util.ArrayList<>();
+        for (int i = 0; i < productIds.size(); i++) {
+            items.add(new OrderCommand.OrderItem(productIds.get(i), quantities.get(i)));
+        }
+        return new OrderCommand(memberId, items, couponCode);
     }
 
     /** 원하는 요일로 고정한 주문 서비스를 조립한다. */
