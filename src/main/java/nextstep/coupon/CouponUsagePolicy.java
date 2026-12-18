@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 public class CouponUsagePolicy {
 
     public void validate(Grade grade, Coupon coupon) {
-        if (coupon.getBenefit().isFreeShipping() && grade.isVip()) {
+        if (coupon.benefit().isFreeShipping() && grade.isVip()) {
             throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
         }
     }

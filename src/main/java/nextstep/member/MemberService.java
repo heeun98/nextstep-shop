@@ -22,8 +22,7 @@ public class MemberService {
     @Transactional
     public void changeGrade(Long id, Grade grade) {
         Member member = find(id);
-        member.changeGrade(grade);
-        memberRepository.save(member);
+        member.changeGrade(grade);  // 영속 상태라 변경감지로 저장된다
     }
 
     public Member find(Long id) {

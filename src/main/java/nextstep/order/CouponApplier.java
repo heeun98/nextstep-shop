@@ -23,6 +23,6 @@ public class CouponApplier {
         }
         Coupon coupon = couponReader.read(couponCode);
         couponUsagePolicy.validate(grade, coupon);
-        return Optional.of(new AppliedCoupon(coupon.getCode(), coupon.getBenefit()));
+        return Optional.of(new AppliedCoupon(coupon.getCode(), coupon.benefit()));
     }
 }
