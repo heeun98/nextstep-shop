@@ -1,6 +1,6 @@
 package nextstep.fixture;
 
-import nextstep.domain.product.Product;
+import nextstep.product.Product;
 
 /**
  * 테스트용 상품 빌더.

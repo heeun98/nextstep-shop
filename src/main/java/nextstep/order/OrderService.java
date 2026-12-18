@@ -1,0 +1,59 @@
+package nextstep.order;
+
+import lombok.RequiredArgsConstructor;
+import nextstep.member.Member;
+import nextstep.member.MemberReader;
+import nextstep.order.OrderCommand.OrderItem;
+import nextstep.product.Product;
+import nextstep.product.ProductReader;
+import nextstep.product.ProductRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final MemberReader memberReader;
+    private final ProductReader productReader;
+    private final ProductRepository productRepository;
+    private final CouponApplier couponApplier;
+    private final OrderPricingPolicy orderPricingPolicy;
+    private final PaymentClient paymentClient;
+    private final EmailSender emailSender;
+    private final Clock clock;
+
+    public int order(OrderCommand command) {
+        Member member = memberReader.read(command.memberId());
+        OrderLines orderLines = purchaseAll(command.items());
+        AppliedCoupon coupon = couponApplier.apply(member.getGrade(), command.couponCode()).orElse(null);
+        Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
+        int total = orderPricingPolicy.paymentTotalOf(order);
+        paymentClient.pay(member.getCardNo(), total);
+        emailSender.send(member.getEmail(), "주문 완료: " + total);
+        return total;
+    }
+
+    private OrderLines purchaseAll(List<OrderItem> items) {
+        Map<Long, Product> products = productReader.readAllByIds(items.stream().map(OrderItem::productId).toList());
+        List<OrderLine> lines = new ArrayList<>();
+        for (OrderItem item : items) {
+            lines.add(purchase(products.get(item.productId()), item.quantity()));
+        }
+        return new OrderLines(lines);
+    }
+
+    /** 재고를 차감하고, 주문 시점의 상품 정보를 스냅샷으로 담은 주문 항목을 만든다. */
+    private OrderLine purchase(Product product, int quantity) {
+        product.decreaseStock(quantity);
+        productRepository.save(product);    // 순수 도메인 모델이라 변경감지가 없다. 명시적으로 저장한다.
+        return new OrderLine(product.getName(), product.getPrice(), quantity);
+    }
+}
