@@ -1,13 +1,10 @@
 package nextstep.member.application;
 
-import nextstep.member.domain.Grade;
-import nextstep.member.domain.Member;
-import nextstep.member.domain.MemberReader;
-import nextstep.member.domain.MemberRepository;
-
 import lombok.RequiredArgsConstructor;
+import nextstep.common.BusinessRuleException;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
+import nextstep.member.domain.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemberService {
 
     private final MemberRepository memberRepository;
-    private final MemberReader memberReader;
 
     @Transactional
     public Long join(String name) {
@@ -31,6 +27,7 @@ public class MemberService {
     }
 
     public Member find(Long id) {
-        return memberReader.read(id);
+        return memberRepository.findById(id)
+                .orElseThrow(() -> new BusinessRuleException("존재하지 않는 회원입니다: " + id));
     }
 }

@@ -10,7 +10,7 @@ import nextstep.order.domain.PaymentClient;
 
 import lombok.RequiredArgsConstructor;
 import nextstep.member.domain.Member;
-import nextstep.member.domain.MemberReader;
+import nextstep.member.application.MemberService;
 import nextstep.order.application.OrderCommand.OrderItem;
 import nextstep.product.domain.Product;
 import nextstep.product.application.ProductService;
@@ -28,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
 
-    private final MemberReader memberReader;
+    private final MemberService memberService;
     private final ProductService productService;
     private final CouponApplier couponApplier;
     private final OrderPricingPolicy orderPricingPolicy;
@@ -37,7 +37,7 @@ public class OrderService {
     private final Clock clock;
 
     public int order(OrderCommand command) {
-        Member member = memberReader.read(command.memberId());
+        Member member = memberService.find(command.memberId());
         OrderLines orderLines = purchaseAll(command.items());
         AppliedCoupon coupon = couponApplier.apply(member.getGrade(), command.couponCode()).orElse(null);
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));

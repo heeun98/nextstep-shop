@@ -6,11 +6,11 @@ import nextstep.order.domain.ShippingFeePolicy;
 import nextstep.order.domain.SundayDiscountPolicy;
 
 import nextstep.common.BusinessRuleException;
-import nextstep.coupon.domain.CouponReader;
+import nextstep.coupon.application.CouponService;
 import nextstep.coupon.domain.CouponUsagePolicy;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
-import nextstep.member.domain.MemberReader;
+import nextstep.member.application.MemberService;
 import nextstep.product.domain.Product;
 import nextstep.product.application.ProductService;
 import nextstep.fake.FakeCouponRepository;
@@ -155,8 +155,8 @@ class OrderServiceTest {
 
     /** 원하는 요일로 고정한 주문 서비스를 조립한다. */
     private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
-        CouponApplier couponApplier = new CouponApplier(new CouponReader(couponRepository), new CouponUsagePolicy());
-        return new OrderService(new MemberReader(memberRepository), new ProductService(productRepository),
+        CouponApplier couponApplier = new CouponApplier(new CouponService(couponRepository), new CouponUsagePolicy());
+        return new OrderService(new MemberService(memberRepository), new ProductService(productRepository),
                 couponApplier, orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
