@@ -155,9 +155,9 @@ class OrderServiceTest {
 
     /** 원하는 요일로 고정한 주문 서비스를 조립한다. */
     private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
-        CouponApplier couponApplier = new CouponApplier(new CouponService(couponRepository), new CouponUsagePolicy());
+        CouponService couponService = new CouponService(couponRepository, new CouponUsagePolicy());
         return new OrderService(new MemberService(memberRepository), new ProductService(productRepository),
-                couponApplier, orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
+                couponService, orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
     /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */

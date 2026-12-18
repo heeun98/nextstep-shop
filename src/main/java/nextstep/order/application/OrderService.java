@@ -1,5 +1,11 @@
 package nextstep.order.application;
 
+import lombok.RequiredArgsConstructor;
+import nextstep.coupon.application.CouponService;
+import nextstep.coupon.domain.Coupon;
+import nextstep.member.application.MemberService;
+import nextstep.member.domain.Member;
+import nextstep.order.application.OrderCommand.OrderItem;
 import nextstep.order.domain.AppliedCoupon;
 import nextstep.order.domain.EmailSender;
 import nextstep.order.domain.Order;
@@ -7,14 +13,9 @@ import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
 import nextstep.order.domain.OrderPricingPolicy;
 import nextstep.order.domain.PaymentClient;
-
-import lombok.RequiredArgsConstructor;
-import nextstep.member.domain.Member;
-import nextstep.member.application.MemberService;
-import nextstep.order.application.OrderCommand.OrderItem;
-import nextstep.product.domain.Product;
 import nextstep.product.application.ProductService;
 import nextstep.product.application.PurchaseItem;
+import nextstep.product.domain.Product;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +31,7 @@ public class OrderService {
 
     private final MemberService memberService;
     private final ProductService productService;
-    private final CouponApplier couponApplier;
+    private final CouponService couponService;
     private final OrderPricingPolicy orderPricingPolicy;
     private final PaymentClient paymentClient;
     private final EmailSender emailSender;
@@ -39,7 +40,7 @@ public class OrderService {
     public int order(OrderCommand command) {
         Member member = memberService.find(command.memberId());
         OrderLines orderLines = purchaseAll(command.items());
-        AppliedCoupon coupon = couponApplier.apply(member.getGrade(), command.couponCode()).orElse(null);
+        AppliedCoupon coupon = applyCoupon(member, command.couponCode());
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
         int total = orderPricingPolicy.paymentTotalOf(order);
         paymentClient.pay(member.getCardNo(), total);
@@ -59,5 +60,14 @@ public class OrderService {
             lines.add(new OrderLine(product.getName(), product.getPrice(), items.get(i).quantity()));
         }
         return new OrderLines(lines);
+    }
+
+    /** 사용 가능한 쿠폰을 받아 주문 시점의 적용쿠폰 기록으로 담는다. 쿠폰이 없는 주문이면 null. */
+    private AppliedCoupon applyCoupon(Member member, String couponCode) {
+        if (couponCode == null) {
+            return null;
+        }
+        Coupon coupon = couponService.findUsable(member.getGrade(), couponCode);
+        return new AppliedCoupon(coupon.getCode(), coupon.benefit());
     }
 }
