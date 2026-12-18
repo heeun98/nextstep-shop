@@ -1,0 +1,36 @@
+package nextstep.order.domain;
+
+import lombok.Getter;
+import nextstep.member.domain.Grade;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+/**
+ * 주문. 주문 시점의 사실(당시 회원 등급, 상품 스냅샷, 적용 쿠폰, 주문 날짜)을
+ * 값으로 보존한다. 다른 애그리거트를 참조하지 않는 불변 모델이다.
+ */
+@Getter
+public class Order {
+
+    private final Grade memberGrade;    // 주문 당시 회원 등급
+    private final OrderLines orderLines;
+    private final AppliedCoupon appliedCoupon;  // 없으면 null. 밖으로는 Optional로만 나간다.
+    private final LocalDate orderedAt;
+
+    public Order(Grade memberGrade, OrderLines orderLines, AppliedCoupon appliedCoupon, LocalDate orderedAt) {
+        this.memberGrade = memberGrade;
+        this.orderLines = orderLines;
+        this.appliedCoupon = appliedCoupon;
+        this.orderedAt = orderedAt;
+    }
+
+    public Optional<AppliedCoupon> getAppliedCoupon() {
+        return Optional.ofNullable(appliedCoupon);
+    }
+
+    /** 상품 금액 합계 (할인 전) */
+    public int itemTotal() {
+        return orderLines.totalAmount();
+    }
+}

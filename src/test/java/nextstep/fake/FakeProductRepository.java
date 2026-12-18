@@ -1,7 +1,7 @@
 package nextstep.fake;
 
-import nextstep.product.Product;
-import nextstep.product.ProductRepository;
+import nextstep.product.domain.Product;
+import nextstep.product.domain.ProductRepository;
 
 import java.util.ArrayList;
 import java.util.List;

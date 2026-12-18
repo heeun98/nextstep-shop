@@ -1,7 +1,7 @@
 package nextstep.fake;
 
-import nextstep.coupon.Coupon;
-import nextstep.coupon.CouponRepository;
+import nextstep.coupon.domain.Coupon;
+import nextstep.coupon.domain.CouponRepository;
 
 import java.util.Optional;
 

@@ -1,6 +1,6 @@
 package nextstep.acceptance.support;
 
-import nextstep.member.Grade;
+import nextstep.member.domain.Grade;
 
 import java.util.Map;
 

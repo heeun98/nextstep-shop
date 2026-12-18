@@ -1,7 +1,7 @@
 package nextstep.fake;
 
-import nextstep.member.Member;
-import nextstep.member.MemberRepository;
+import nextstep.member.domain.Member;
+import nextstep.member.domain.MemberRepository;
 
 import java.util.Optional;
 

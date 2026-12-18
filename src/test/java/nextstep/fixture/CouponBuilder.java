@@ -1,9 +1,9 @@
 package nextstep.fixture;
 
-import nextstep.coupon.Coupon;
-import nextstep.coupon.CouponBenefit;
-import nextstep.coupon.CouponType;
-import nextstep.order.AppliedCoupon;
+import nextstep.coupon.domain.Coupon;
+import nextstep.coupon.domain.CouponBenefit;
+import nextstep.coupon.domain.CouponType;
+import nextstep.order.domain.AppliedCoupon;
 
 /**
  * 테스트용 쿠폰 빌더. 쿠폰 종류는 빌더 안에 숨긴다.

@@ -1,7 +1,7 @@
 package nextstep.fixture;
 
-import nextstep.member.Grade;
-import nextstep.member.Member;
+import nextstep.member.domain.Grade;
+import nextstep.member.domain.Member;
 
 /**
  * 테스트용 회원 빌더. 검증에 필요한 값만 지정하고 나머지는 기본값을 쓴다.
