@@ -7,7 +7,7 @@ import nextstep.member.Grade;
 import nextstep.member.Member;
 import nextstep.member.MemberReader;
 import nextstep.product.Product;
-import nextstep.product.ProductReader;
+import nextstep.product.ProductService;
 import nextstep.fake.FakeCouponRepository;
 import nextstep.fake.FakeEmailSender;
 import nextstep.fake.FakeMemberRepository;
@@ -151,7 +151,7 @@ class OrderServiceTest {
     /** 원하는 요일로 고정한 주문 서비스를 조립한다. */
     private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
         CouponApplier couponApplier = new CouponApplier(new CouponReader(couponRepository), new CouponUsagePolicy());
-        return new OrderService(new MemberReader(memberRepository), new ProductReader(productRepository), productRepository,
+        return new OrderService(new MemberReader(memberRepository), new ProductService(productRepository),
                 couponApplier, orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
