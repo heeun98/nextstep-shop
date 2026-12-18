@@ -54,6 +54,11 @@ public class OrderService {
                 .map(item -> new PurchaseItem(item.productId(), item.quantity()))
                 .toList();
         List<Product> products = productService.purchaseAll(purchaseItems);
+        return createOrderLines(items, products);
+    }
+
+    /** 구매한 상품들을 주문 시점의 스냅샷인 주문 항목으로 번역한다. 두 목록은 요청 순서로 정렬되어 있다. */
+    private OrderLines createOrderLines(List<OrderItem> items, List<Product> products) {
         List<OrderLine> lines = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
             Product product = products.get(i);
