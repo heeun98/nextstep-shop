@@ -10,8 +10,11 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Table;
 
+/** 회원. 도메인 모델이 영속성 모델을 겸한다 — 두 요구가 갈라지면 그때 분리한다. */
 @Entity
+@Table(name = "member")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Member {
@@ -42,5 +45,9 @@ public class Member {
 
     public void changeGrade(Grade grade) {
         this.grade = grade;
+    }
+
+    public boolean isVip() {
+        return grade.isVip();
     }
 }

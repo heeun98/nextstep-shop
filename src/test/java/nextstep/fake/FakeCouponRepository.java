@@ -1,15 +1,20 @@
 package nextstep.fake;
 
 import nextstep.coupon.domain.Coupon;
-import nextstep.coupon.infra.CouponRepository;
+import nextstep.coupon.domain.CouponRepository;
 
-public class FakeCouponRepository extends FakeJpaRepository<Coupon> implements CouponRepository {
+import java.util.Optional;
 
-    /** 실제 리포지토리처럼 없으면 null을 돌려준다. */
+public class FakeCouponRepository extends FakeRepository<Coupon> implements CouponRepository {
+
     @Override
-    public Coupon findByCode(String code) {
+    public Optional<Coupon> findByCode(String code) {
         return findAllBy(coupon -> coupon.getCode().equals(code)).stream()
-                .findFirst()
-                .orElse(null);
+                .findFirst();
+    }
+
+    @Override
+    public Coupon save(Coupon coupon) {
+        return saveWithId(coupon);
     }
 }

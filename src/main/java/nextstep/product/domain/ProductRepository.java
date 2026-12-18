@@ -1,13 +1,13 @@
-package nextstep.product.infra;
+package nextstep.product.domain;
 
-import nextstep.product.domain.Product;
 import org.springframework.data.repository.Repository;
 
 import java.util.List;
 
+/** 상품 저장소. 필요한 메서드만 선언하고 구현은 Spring Data JPA가 만든다. */
 public interface ProductRepository extends Repository<Product, Long> {
 
-    Product findById(Long id);
+    List<Product> findAllByIdIn(List<Long> ids);
 
     List<Product> findAll();
 

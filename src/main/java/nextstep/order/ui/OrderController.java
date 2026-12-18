@@ -16,8 +16,7 @@ public class OrderController {
 
     @PostMapping
     public OrderResponse order(@RequestBody OrderRequest request) {
-        int total = orderService.order(
-                request.getMemberId(), request.getProductIds(), request.getQuantities(), request.getCouponCode());
+        int total = orderService.order(request.toCommand());
         return new OrderResponse(total);
     }
 }

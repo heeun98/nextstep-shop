@@ -25,4 +25,11 @@
                 splitStatements="false"
                 relativeToChangelogFile="true"/>
     </changeSet>
+
+    <changeSet author="heeun98" id="sql/2026_12_14_change_coupon_type_to_enum.sql">
+        <sqlFile
+                path="sql/2026_12_14_change_coupon_type_to_enum.sql"
+                splitStatements="false"
+                relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>

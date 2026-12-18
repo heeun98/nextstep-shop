@@ -1,8 +1,9 @@
 package nextstep.coupon.ui;
 
+import nextstep.coupon.domain.Coupon;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import nextstep.coupon.domain.Coupon;
 
 @Getter
 @AllArgsConstructor
@@ -15,6 +16,6 @@ public class CouponResponse {
     private int rate;
 
     public static CouponResponse from(Coupon coupon) {
-        return new CouponResponse(coupon.getId(), coupon.getCode(), coupon.getType(), coupon.getAmount(), coupon.getRate());
+        return new CouponResponse(coupon.getId(), coupon.getCode(), coupon.getType().getCode(), coupon.getAmount(), coupon.getRate());
     }
 }

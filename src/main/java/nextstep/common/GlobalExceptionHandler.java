@@ -1,6 +1,6 @@
-package nextstep.common.ui;
+package nextstep.common;
 
-import nextstep.common.domain.BusinessRuleException;
+import nextstep.common.BusinessRuleException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;

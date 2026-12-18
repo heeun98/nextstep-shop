@@ -1,20 +1,27 @@
 package nextstep.order.application;
 
 import lombok.RequiredArgsConstructor;
-import nextstep.common.domain.BusinessRuleException;
+import nextstep.coupon.application.CouponService;
 import nextstep.coupon.domain.Coupon;
-import nextstep.coupon.infra.CouponRepository;
+import nextstep.member.application.MemberService;
 import nextstep.member.domain.Member;
-import nextstep.member.infra.MemberRepository;
-import nextstep.order.infra.EmailSender;
-import nextstep.order.infra.PaymentClient;
+import nextstep.order.application.OrderCommand.OrderItem;
+import nextstep.order.domain.AppliedCoupon;
+import nextstep.order.domain.EmailSender;
+import nextstep.order.domain.Order;
+import nextstep.order.domain.OrderLine;
+import nextstep.order.domain.OrderLines;
+import nextstep.order.domain.OrderPricingPolicy;
+import nextstep.order.domain.PaymentClient;
+import nextstep.product.application.ProductService;
+import nextstep.product.application.PurchaseItem;
 import nextstep.product.domain.Product;
-import nextstep.product.infra.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -22,42 +29,50 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderService {
 
-    private final MemberRepository memberRepository;
-    private final ProductRepository productRepository;
-    private final CouponRepository couponRepository;
+    private final MemberService memberService;
+    private final ProductService productService;
+    private final CouponService couponService;
+    private final OrderPricingPolicy orderPricingPolicy;
+    private final PaymentClient paymentClient;
+    private final EmailSender emailSender;
+    private final Clock clock;
 
-    public int order(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
-        Member member = memberRepository.findById(memberId).orElseThrow();
-        int total = 0;
-        for (int i = 0; i < productIds.size(); i++) {
-            Product p = productRepository.findById(productIds.get(i));
-            if (p.getStock() < quantities.get(i)) throw new RuntimeException("재고 부족");
-            total += p.getPrice() * quantities.get(i);
-        }
-        int itemTotal = total;  // 상품 금액 합계 (할인 전)
-        if (member.getGrade().name().equals("VIP")) total = (int) (total * 0.9);
-        else if (member.getGrade().name().equals("GOLD")) total = (int) (total * 0.95);
-
-        boolean freeShipping = false;
-        if (couponCode != null) {
-            Coupon c = couponRepository.findByCode(couponCode);
-            if (c.getType() == 1) total -= c.getAmount();
-            else if (c.getType() == 2) total = total - total * c.getRate() / 100;
-            else if (c.getType() == 3) {    // 무료 배송 쿠폰
-                if (member.getGrade().name().equals("VIP"))
-                    throw new BusinessRuleException("VIP 회원은 무료 배송 쿠폰을 사용할 수 없습니다.");
-                if (itemTotal >= 10000) freeShipping = true;    // 10,000원 미만이면 쿠폰 미적용
-            }
-        }
-        if (total < 50000 && !member.getGrade().name().equals("VIP") && !freeShipping) total += 3000;
-        if (LocalDate.now().getDayOfWeek() == DayOfWeek.SUNDAY) total -= 1000;
-
-        PaymentClient.pay(member.getCardNo(), total);   // static 외부 호출
-        for (int i = 0; i < productIds.size(); i++) {   // 재고 차감
-            Product p = productRepository.findById(productIds.get(i));
-            p.setStock(p.getStock() - quantities.get(i));
-        }
-        EmailSender.send(member.getEmail(), "주문 완료: " + total);
+    public int order(OrderCommand command) {
+        Member member = memberService.find(command.memberId());
+        OrderLines orderLines = purchaseAll(command.items());
+        AppliedCoupon coupon = applyCoupon(member, command.couponCode());
+        Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
+        int total = orderPricingPolicy.paymentTotalOf(order);
+        paymentClient.pay(member.getCardNo(), total);
+        emailSender.send(member.getEmail(), "주문 완료: " + total);
         return total;
+    }
+
+    /** 상품들을 구매(재고 차감)하고, 구매 시점의 상품 정보를 주문 항목 스냅샷으로 담는다. */
+    private OrderLines purchaseAll(List<OrderItem> items) {
+        List<PurchaseItem> purchaseItems = items.stream()
+                .map(item -> new PurchaseItem(item.productId(), item.quantity()))
+                .toList();
+        List<Product> products = productService.purchaseAll(purchaseItems);
+        return createOrderLines(items, products);
+    }
+
+    /** 구매한 상품들을 주문 시점의 스냅샷인 주문 항목으로 번역한다. 두 목록은 요청 순서로 정렬되어 있다. */
+    private OrderLines createOrderLines(List<OrderItem> items, List<Product> products) {
+        List<OrderLine> lines = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            Product product = products.get(i);
+            lines.add(new OrderLine(product.getName(), product.getPrice(), items.get(i).quantity()));
+        }
+        return new OrderLines(lines);
+    }
+
+    /** 사용 가능한 쿠폰을 받아 주문 시점의 적용쿠폰 기록으로 담는다. 쿠폰이 없는 주문이면 null. */
+    private AppliedCoupon applyCoupon(Member member, String couponCode) {
+        if (couponCode == null) {
+            return null;
+        }
+        Coupon coupon = couponService.findUsable(member.getGrade(), couponCode);
+        return new AppliedCoupon(coupon.getCode(), coupon.benefit());
     }
 }

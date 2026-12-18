@@ -1,4 +1,4 @@
-package nextstep.common.ui;
+package nextstep.common;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
