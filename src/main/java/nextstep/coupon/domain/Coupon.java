@@ -57,7 +57,7 @@ public class Coupon {
         if (discountLimit == null) {
             return;
         }
-        if (rate > 100) {
+        if (rate < 1 || rate > 100) {
             throw new BusinessRuleException("할인 한도 정률 쿠폰의 할인율은 1 이상 100 이하여야 합니다.");
         }
     }

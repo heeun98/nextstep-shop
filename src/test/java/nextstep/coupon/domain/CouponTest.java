@@ -29,4 +29,11 @@ class CouponTest {
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("할인 한도 정률 쿠폰의 할인율은 1 이상 100 이하여야 합니다.");
     }
+
+    @Test
+    void 한도가_있는데_할인율이_1_미만이면_만들_수_없다() {
+        assertThatThrownBy(() -> new Coupon("ZERO", CouponType.FIXED_RATE, 0, 0, 10_000))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("할인 한도 정률 쿠폰의 할인율은 1 이상 100 이하여야 합니다.");
+    }
 }
