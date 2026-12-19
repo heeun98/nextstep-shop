@@ -3,6 +3,7 @@ package nextstep.coupon.domain;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import nextstep.common.BusinessRuleException;
 
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -43,11 +44,22 @@ public class Coupon {
     }
 
     public Coupon(String code, CouponType type, int amount, int rate, Integer discountLimit) {
+        validateLimitedRate(rate, discountLimit);
         this.code = code;
         this.type = type;
         this.amount = amount;
         this.rate = rate;
         this.discountLimit = discountLimit;
+    }
+
+    /** 한도 없는 기존 쿠폰 등록에는 적용하지 않는다 — 소급 금지 (decision-log 2026-12-20). */
+    private static void validateLimitedRate(int rate, Integer discountLimit) {
+        if (discountLimit == null) {
+            return;
+        }
+        if (rate > 100) {
+            throw new BusinessRuleException("할인 한도 정률 쿠폰의 할인율은 1 이상 100 이하여야 합니다.");
+        }
     }
 
     /** 이 쿠폰이 주는 혜택. 종류별 계산은 sealed 구현이 가진다. */

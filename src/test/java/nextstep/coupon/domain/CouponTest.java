@@ -1,9 +1,11 @@
 package nextstep.coupon.domain;
 
+import nextstep.common.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 import static nextstep.fixture.CouponBuilder.aCoupon;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CouponTest {
 
@@ -19,5 +21,12 @@ class CouponTest {
         Coupon coupon = aCoupon().rate(10).build();
 
         assertThat(coupon.getDiscountLimit()).isNull();
+    }
+
+    @Test
+    void 한도가_있는데_할인율이_100을_초과하면_만들_수_없다() {
+        assertThatThrownBy(() -> new Coupon("OVER", CouponType.FIXED_RATE, 0, 101, 10_000))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("할인 한도 정률 쿠폰의 할인율은 1 이상 100 이하여야 합니다.");
     }
 }
