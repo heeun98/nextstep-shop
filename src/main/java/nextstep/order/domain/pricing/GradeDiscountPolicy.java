@@ -1,4 +1,4 @@
-package nextstep.order.domain;
+package nextstep.order.domain.pricing;
 
 import nextstep.member.domain.Grade;
 import org.springframework.stereotype.Component;

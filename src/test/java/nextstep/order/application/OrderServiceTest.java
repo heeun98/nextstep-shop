@@ -1,9 +1,9 @@
 package nextstep.order.application;
 
-import nextstep.order.domain.GradeDiscountPolicy;
-import nextstep.order.domain.OrderPricingPolicy;
-import nextstep.order.domain.ShippingFeePolicy;
-import nextstep.order.domain.SundayDiscountPolicy;
+import nextstep.order.domain.pricing.GradeDiscountPolicy;
+import nextstep.order.domain.pricing.OrderPricingPolicy;
+import nextstep.order.domain.pricing.ShippingFeePolicy;
+import nextstep.order.domain.pricing.SundayDiscountPolicy;
 
 import nextstep.common.BusinessRuleException;
 import nextstep.coupon.application.CouponService;

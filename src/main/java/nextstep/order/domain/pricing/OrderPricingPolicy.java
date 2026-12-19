@@ -1,6 +1,7 @@
-package nextstep.order.domain;
+package nextstep.order.domain.pricing;
 
 import lombok.RequiredArgsConstructor;
+import nextstep.order.domain.Order;
 import org.springframework.stereotype.Component;
 
 /**

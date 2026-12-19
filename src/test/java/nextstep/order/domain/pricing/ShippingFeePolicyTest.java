@@ -1,6 +1,10 @@
-package nextstep.order.domain;
+package nextstep.order.domain.pricing;
 
 import nextstep.member.domain.Grade;
+import nextstep.order.domain.AppliedCoupon;
+import nextstep.order.domain.Order;
+import nextstep.order.domain.OrderLine;
+import nextstep.order.domain.OrderLines;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
