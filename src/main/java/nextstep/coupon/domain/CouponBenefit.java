@@ -18,10 +18,12 @@ public sealed interface CouponBenefit {
         return false;
     }
 
-    static CouponBenefit from(CouponType type, int amount, int rate) {
+    static CouponBenefit from(CouponType type, int amount, int rate, Integer discountLimit) {
         return switch (type) {
             case FIXED_AMOUNT -> new FixedAmountDiscount(amount);
-            case FIXED_RATE -> new FixedRateDiscount(rate);
+            case FIXED_RATE -> discountLimit == null
+                    ? new FixedRateDiscount(rate)
+                    : new LimitedRateDiscount(rate, discountLimit);
             case FREE_SHIPPING -> new FreeShipping();
         };
     }
@@ -35,6 +37,13 @@ public sealed interface CouponBenefit {
     record FixedRateDiscount(int rate) implements CouponBenefit {
         public int applyDiscount(int total) {
             return total - total * rate / 100;
+        }
+    }
+
+    /** 정률 할인하되 할인액은 한도를 넘지 않는다. 원 단위 미만 버림은 정률과 같다. */
+    record LimitedRateDiscount(int rate, int limit) implements CouponBenefit {
+        public int applyDiscount(int total) {
+            return total - Math.min(total * rate / 100, limit);
         }
     }
 

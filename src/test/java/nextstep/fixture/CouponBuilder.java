@@ -20,6 +20,7 @@ public class CouponBuilder {
     private CouponType type = CouponType.FIXED_AMOUNT;
     private int amount = 1_000;
     private int rate = 0;
+    private Integer limit;
 
     public static CouponBuilder aCoupon() {
         return new CouponBuilder();
@@ -51,13 +52,19 @@ public class CouponBuilder {
         return this;
     }
 
+    /** 할인 한도(원). 정률 쿠폰에서만 의미가 있다. */
+    public CouponBuilder limit(int limit) {
+        this.limit = limit;
+        return this;
+    }
+
     public Coupon build() {
-        return new Coupon(code, type, amount, rate);
+        return new Coupon(code, type, amount, rate, limit);
     }
 
     /** 쿠폰이 주는 혜택 값으로 만든다. */
     public CouponBenefit buildBenefit() {
-        return CouponBenefit.from(type, amount, rate);
+        return CouponBenefit.from(type, amount, rate, limit);
     }
 
     /** 주문에 적용한 쿠폰 기록으로 만든다. */

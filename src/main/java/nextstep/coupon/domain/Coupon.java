@@ -67,6 +67,6 @@ public class Coupon {
 
     /** 이 쿠폰이 주는 혜택. 종류별 계산은 sealed 구현이 가진다. */
     public CouponBenefit benefit() {
-        return CouponBenefit.from(type, amount, rate);
+        return CouponBenefit.from(type, amount, rate, discountLimit);
     }
 }
