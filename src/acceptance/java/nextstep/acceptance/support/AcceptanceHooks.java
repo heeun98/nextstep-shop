@@ -13,9 +13,13 @@ public class AcceptanceHooks {
     @Autowired
     DatabaseCleaner databaseCleaner;
 
+    @Autowired
+    TestClock testClock;
+
     @Before
     public void setUp() {
         RestAssured.port = port;
         databaseCleaner.clean();
+        testClock.초기화한다();
     }
 }
