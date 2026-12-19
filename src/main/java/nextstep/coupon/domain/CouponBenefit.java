@@ -8,7 +8,10 @@ package nextstep.coupon.domain;
  */
 public sealed interface CouponBenefit {
 
-    /** 정액·정률 할인을 적용한 금액. 무료 배송 쿠폰은 금액을 바꾸지 않는다. */
+    /**
+     * 정액·정률 할인을 적용한 금액. 무료 배송 쿠폰은 금액을 바꾸지 않는다.
+     * 할인은 주어진 금액까지만 적용된다 — 결과는 0원 미만으로 내려가지 않는다.
+     */
     int applyDiscount(int total);
 
     default boolean isFreeShipping() {
@@ -25,7 +28,7 @@ public sealed interface CouponBenefit {
 
     record FixedAmountDiscount(int amount) implements CouponBenefit {
         public int applyDiscount(int total) {
-            return total - amount;
+            return Math.max(0, total - amount);
         }
     }
 

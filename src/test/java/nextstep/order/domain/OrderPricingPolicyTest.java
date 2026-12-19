@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
+import static nextstep.fixture.CouponBuilder.aCoupon;
 import static nextstep.fixture.MemberBuilder.aMember;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -47,6 +48,43 @@ class OrderPricingPolicyTest {
 
         // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
         assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 60_000, null, 일요일))).isEqualTo(56_000);
+    }
+
+    @Test
+    void 쿠폰_할인이_상품_금액보다_크면_상품_금액까지만_할인된다() {
+        Member vip = aMember().grade(Grade.VIP).build();
+
+        // 10,000 × 0.9 = 9,000을 20,000원 쿠폰이 전부 할인. VIP라 배송비 없음
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(vip, 10_000, 정액_쿠폰(20_000), 평일))).isEqualTo(0);
+    }
+
+    @Test
+    void 쿠폰_할인이_상품_금액보다_커도_배송비는_그대로_부과된다() {
+        Member member = aMember().grade(Grade.NORMAL).build();
+
+        // 할인된 상품 금액 0원 + 배송비 3,000원
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 10_000, 정액_쿠폰(20_000), 평일))).isEqualTo(3_000);
+    }
+
+    @Test
+    void 일요일_할인을_적용해도_결제_금액은_0원_미만이_되지_않는다() {
+        Member vip = aMember().grade(Grade.VIP).build();
+
+        // 할인된 상품 금액 0원, 배송비 없음, 일요일 할인 1,000원 → 0원 미만이 되지 않는다
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(vip, 10_000, 정액_쿠폰(20_000), 일요일))).isEqualTo(0);
+    }
+
+    @Test
+    void 쿠폰_할인이_상품_금액보다_큰_일요일_주문은_배송비에서_일요일_할인만_빠진다() {
+        Member member = aMember().grade(Grade.NORMAL).build();
+
+        // 할인된 상품 금액 0원 + 배송비 3,000원 - 일요일 할인 1,000원
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 10_000, 정액_쿠폰(20_000), 일요일))).isEqualTo(2_000);
+    }
+
+    /** 원하는 할인 금액의 정액 쿠폰 적용 기록을 만든다. */
+    private static AppliedCoupon 정액_쿠폰(int amount) {
+        return new AppliedCoupon("COUPON", aCoupon().fixedAmount(amount).buildBenefit());
     }
 
     /** 상품 합계가 원하는 금액이 되는 주문을 만든다. */

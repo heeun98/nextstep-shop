@@ -16,10 +16,11 @@ public class OrderPricingPolicy {
     private final ShippingFeePolicy shippingFeePolicy;
     private final SundayDiscountPolicy sundayDiscountPolicy;
 
-    /** 주문의 최종 결제 금액 = 할인된 상품 금액 + 배송비 - 일요일 할인 */
+    /** 주문의 최종 결제 금액 = 할인된 상품 금액 + 배송비 - 일요일 할인. 0원 미만이 되지 않는다. */
     public int paymentTotalOf(Order order) {
         int discountedItemTotal = discountedItemTotal(order);
-        return discountedItemTotal + shippingFeePolicy.fee(order, discountedItemTotal) - sundayDiscountPolicy.discount(order.getOrderedAt());
+        int total = discountedItemTotal + shippingFeePolicy.fee(order, discountedItemTotal) - sundayDiscountPolicy.discount(order.getOrderedAt());
+        return Math.max(0, total);
     }
 
     /** 상품 합계에 등급 할인, 쿠폰 할인을 차례로 적용한 금액. 배송비·일요일 할인은 아직 반영 전이다. */

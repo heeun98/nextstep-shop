@@ -15,6 +15,13 @@ class CouponBenefitTest {
     }
 
     @Test
+    void 정액_쿠폰의_할인이_금액보다_크면_0원까지만_할인한다() {
+        CouponBenefit benefit = aCoupon().fixedAmount(20_000).buildBenefit();
+
+        assertThat(benefit.applyDiscount(10_000)).isEqualTo(0);
+    }
+
+    @Test
     void 정률_쿠폰은_비율만큼_할인한다() {
         CouponBenefit benefit = aCoupon().rate(10).buildBenefit();
 
