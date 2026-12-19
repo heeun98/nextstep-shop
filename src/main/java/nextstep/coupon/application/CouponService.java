@@ -19,8 +19,8 @@ public class CouponService {
     private final CouponUsagePolicy couponUsagePolicy;
 
     @Transactional
-    public String register(String code, CouponType type, int amount, int rate) {
-        return couponRepository.save(new Coupon(code, type, amount, rate)).getCode();
+    public String register(String code, CouponType type, int amount, int rate, Integer discountLimit) {
+        return couponRepository.save(new Coupon(code, type, amount, rate, discountLimit)).getCode();
     }
 
     public Coupon find(String code) {

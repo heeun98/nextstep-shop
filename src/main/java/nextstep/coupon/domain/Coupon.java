@@ -35,11 +35,19 @@ public class Coupon {
 
     private int rate;
 
+    /** 할인 한도(원). null이면 한도 없음 — 기존 쿠폰과 같다. */
+    private Integer discountLimit;
+
     public Coupon(String code, CouponType type, int amount, int rate) {
+        this(code, type, amount, rate, null);
+    }
+
+    public Coupon(String code, CouponType type, int amount, int rate, Integer discountLimit) {
         this.code = code;
         this.type = type;
         this.amount = amount;
         this.rate = rate;
+        this.discountLimit = discountLimit;
     }
 
     /** 이 쿠폰이 주는 혜택. 종류별 계산은 sealed 구현이 가진다. */

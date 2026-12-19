@@ -23,7 +23,8 @@ public class CouponController {
     @PostMapping
     public ResponseEntity<Void> register(@RequestBody CouponRequest request) {
         String code = couponService.register(
-                request.getCode(), CouponType.from(request.getType()), request.getAmount(), request.getRate());
+                request.getCode(), CouponType.from(request.getType()), request.getAmount(), request.getRate(),
+                request.getLimit());
         return ResponseEntity.created(URI.create("/coupons/" + code)).build();
     }
 

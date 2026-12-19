@@ -32,4 +32,11 @@
                 splitStatements="false"
                 relativeToChangelogFile="true"/>
     </changeSet>
+
+    <changeSet author="heeun98" id="sql/2026_12_20_add_coupon_discount_limit.sql">
+        <sqlFile
+                path="sql/2026_12_20_add_coupon_discount_limit.sql"
+                splitStatements="false"
+                relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>

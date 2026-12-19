@@ -15,7 +15,11 @@ public class CouponResponse {
     private int amount;
     private int rate;
 
+    /** 할인 한도(원). 한도 없는 쿠폰은 null이다. */
+    private Integer limit;
+
     public static CouponResponse from(Coupon coupon) {
-        return new CouponResponse(coupon.getId(), coupon.getCode(), coupon.getType().getCode(), coupon.getAmount(), coupon.getRate());
+        return new CouponResponse(coupon.getId(), coupon.getCode(), coupon.getType().getCode(), coupon.getAmount(),
+                coupon.getRate(), coupon.getDiscountLimit());
     }
 }
