@@ -32,6 +32,8 @@
 | 일요일 할인 | `SundayDiscountPolicy` | 일요일 주문이면 1,000원 추가 할인 (BR-25) |
 | 구매하다 | `purchase` | 재고를 차감하고(BR-6) 주문 항목 스냅샷을 만드는 행위 (BR-7) |
 | 쿠폰을 적용하다 | `applyCoupon` | 사용 가능한 쿠폰을 확인해 적용 쿠폰 기록을 만드는 행위 (BR-14, BR-15, EX-6, EX-7) |
+| 결제 | `PaymentClient` (`order.domain.payment`) | 주문이 성립하면 회원의 카드로 결제 금액을 결제한다 (BR-27). 도메인이 소유한 포트, 구현은 infra |
+| 주문 완료 알림 | `EmailSender` (`order.domain.notification`) | 주문이 성립하면 회원의 이메일로 주문 완료 안내를 보낸다 (BR-27). 도메인이 소유한 포트, 구현은 infra |
 
 ## coupon (쿠폰) — Supporting
 
