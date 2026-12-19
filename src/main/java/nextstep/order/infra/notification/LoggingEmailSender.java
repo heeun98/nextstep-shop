@@ -1,7 +1,7 @@
-package nextstep.order.infra;
+package nextstep.order.infra.notification;
 
 import lombok.extern.slf4j.Slf4j;
-import nextstep.order.domain.EmailSender;
+import nextstep.order.domain.notification.EmailSender;
 import org.springframework.stereotype.Component;
 
 /** 이메일 발송. 실제 발송 대신 로그만 남긴다. */

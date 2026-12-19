@@ -1,6 +1,6 @@
 package nextstep.fake;
 
-import nextstep.order.domain.EmailSender;
+import nextstep.order.domain.notification.EmailSender;
 
 import java.util.ArrayList;
 import java.util.List;
