@@ -16,9 +16,9 @@ public class PointEarningPolicy {
     }
 
     private int ratePercent(Grade grade) {
-        if (grade == Grade.NORMAL) {
-            return 1;
+        if (grade == Grade.GOLD) {
+            return 2;
         }
-        return 0;
+        return 1;
     }
 }

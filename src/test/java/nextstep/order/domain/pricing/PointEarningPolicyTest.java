@@ -16,6 +16,12 @@ class PointEarningPolicyTest {
     }
 
     @Test
+    void 골드_회원은_적립_대상_금액의_2퍼센트를_적립하고_1포인트_미만은_버린다() {
+        // 57,095 × 2% = 1,141.9 → 1,141
+        assertThat(pointEarningPolicy.earned(Grade.GOLD, 57_095)).isEqualTo(Point.of(1_141));
+    }
+
+    @Test
     void 적립_대상_금액이_0이면_적립_포인트도_0이다() {
         assertThat(pointEarningPolicy.earned(Grade.NORMAL, 0)).isEqualTo(Point.zero());
     }
