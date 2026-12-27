@@ -26,6 +26,12 @@ public class PointSteps {
         jdbcTemplate.update("UPDATE member SET points = ? WHERE id = ?", 포인트, context.회원(회원_이름));
     }
 
+    @Then("사용한 포인트는 {int}포인트이다")
+    public void 사용한_포인트(int 포인트) {
+        assertThat(context.response.statusCode()).as("주문 응답").isEqualTo(200);
+        assertThat(context.response.jsonPath().getInt("usedPoints")).as("사용한 포인트").isEqualTo(포인트);
+    }
+
     @Then("적립된 포인트는 {int}포인트이다")
     public void 적립된_포인트(int 포인트) {
         assertThat(context.response.statusCode()).as("주문 응답").isEqualTo(200);
