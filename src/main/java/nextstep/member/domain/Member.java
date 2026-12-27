@@ -3,6 +3,7 @@ package nextstep.member.domain;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import nextstep.common.BusinessRuleException;
 
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
@@ -65,6 +66,9 @@ public class Member {
     }
 
     public void use(Point point) {
+        if (points.isLessThan(point)) {
+            throw new BusinessRuleException("보유 포인트보다 많이 사용할 수 없습니다.");
+        }
         this.points = points.minus(point);
     }
 }

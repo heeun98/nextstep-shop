@@ -35,6 +35,10 @@ public class Point {
         return new Point(value - other.value);
     }
 
+    public boolean isLessThan(Point other) {
+        return value < other.value;
+    }
+
     /** 표현 계층에 값을 전달하기 위한 최소한의 접근자. */
     public int value() {
         return value;
