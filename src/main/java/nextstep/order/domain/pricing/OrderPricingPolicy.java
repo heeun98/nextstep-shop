@@ -23,7 +23,7 @@ public class OrderPricingPolicy {
         Money discountedItemTotal = discountedItemTotal(order);
         return discountedItemTotal
                 .plus(shippingFeePolicy.fee(order, discountedItemTotal))
-                .minusToZero(sundayDiscountPolicy.discount(order.getOrderedAt()));
+                .discount(sundayDiscountPolicy.discount(order.getOrderedAt()));
     }
 
     /** 주문에 부과되는 배송비. 포인트 적립 대상(결제 금액 − 배송비)을 구할 때 쓴다. */

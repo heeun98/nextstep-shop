@@ -56,7 +56,7 @@ public class OrderService {
 
 
         member.use(usedPoints);  // 영속 상태라 변경감지로 저장된다
-        Money total = totalBeforePoints.minusToZero(usedPoints);
+        Money total = totalBeforePoints.discount(usedPoints);
         Point earned = earnPoints(member, order, total);
         paymentClient.pay(member.getCardNo(), total.value());
         emailSender.send(member.getEmail(), "주문 완료: " + total.value());
@@ -65,7 +65,7 @@ public class OrderService {
 
     /** 적립 대상(결제 금액 − 배송비)의 등급 적립률만큼 회원에게 포인트를 적립한다. */
     private Point earnPoints(Member member, Order order, Money total) {
-        Money earnTarget = total.minusToZero(orderPricingPolicy.shippingFeeOf(order));
+        Money earnTarget = total.discount(orderPricingPolicy.shippingFeeOf(order));
         Point earned = pointEarningPolicy.earned(order.getMemberGrade(), earnTarget);
         member.earn(earned);  // 영속 상태라 변경감지로 저장된다
         return earned;

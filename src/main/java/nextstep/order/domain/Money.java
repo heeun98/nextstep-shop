@@ -30,14 +30,14 @@ public class Money {
         return new Money(value + other.value);
     }
 
-    /** 차감하되 0원 미만으로 내려가지 않는다. */
-    public Money minusToZero(Money other) {
+    /** 할인(차감)한다. 할인은 이 금액까지만 적용된다 — 0원 미만으로 내려가지 않는다. */
+    public Money discount(Money other) {
         return new Money(Math.max(0, value - other.value));
     }
 
-    /** 포인트로 낸 만큼 차감한다. 1포인트는 1원이다. */
-    public Money minusToZero(Point points) {
-        return minusToZero(Money.of(points.value()));
+    /** 포인트로 낸 만큼 할인(차감)한다. 1포인트는 1원이다. */
+    public Money discount(Point points) {
+        return discount(Money.of(points.value()));
     }
 
     /** 이 금액의 percent%. 원 단위 미만은 버린다. */
