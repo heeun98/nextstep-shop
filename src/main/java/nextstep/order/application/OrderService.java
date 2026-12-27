@@ -16,7 +16,6 @@ import nextstep.order.domain.notification.EmailSender;
 import nextstep.order.domain.payment.PaymentClient;
 import nextstep.order.domain.pricing.OrderPricingPolicy;
 import nextstep.order.domain.pricing.PointEarningPolicy;
-import nextstep.order.domain.pricing.PointUsagePolicy;
 import nextstep.product.application.ProductService;
 import nextstep.product.application.PurchaseItem;
 import nextstep.product.domain.Product;
@@ -38,7 +37,6 @@ public class OrderService {
     private final CouponService couponService;
     private final OrderPricingPolicy orderPricingPolicy;
     private final PointEarningPolicy pointEarningPolicy;
-    private final PointUsagePolicy pointUsagePolicy;
     private final PaymentClient paymentClient;
     private final EmailSender emailSender;
     private final Clock clock;
@@ -51,7 +49,7 @@ public class OrderService {
 
 
         Money totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
-        Point usedPoints = pointUsagePolicy.deductedPoints(command.usePoints(), totalBeforePoints);
+        Point usedPoints = command.usePoints().deductedPoints(totalBeforePoints);
 
 
 

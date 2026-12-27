@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import nextstep.common.BusinessRuleException;
 import nextstep.order.application.OrderCommand;
 import nextstep.order.application.OrderCommand.OrderItem;
+import nextstep.order.domain.pricing.UsePoints;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,6 @@ public class OrderRequest {
         for (int i = 0; i < productIds.size(); i++) {
             items.add(new OrderItem(productIds.get(i), quantities.get(i)));
         }
-        return new OrderCommand(memberId, items, couponCode, usePoints == null ? 0 : usePoints);
+        return new OrderCommand(memberId, items, couponCode, usePoints == null ? UsePoints.none() : new UsePoints(usePoints));
     }
 }
