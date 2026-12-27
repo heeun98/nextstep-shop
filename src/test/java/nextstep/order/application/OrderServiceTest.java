@@ -3,6 +3,7 @@ package nextstep.order.application;
 import nextstep.order.domain.pricing.GradeDiscountPolicy;
 import nextstep.order.domain.pricing.OrderPricingPolicy;
 import nextstep.order.domain.pricing.PointEarningPolicy;
+import nextstep.order.domain.pricing.PointUsagePolicy;
 import nextstep.order.domain.pricing.ShippingFeePolicy;
 import nextstep.order.domain.pricing.SundayDiscountPolicy;
 
@@ -198,7 +199,7 @@ class OrderServiceTest {
     private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
         CouponService couponService = new CouponService(couponRepository, new CouponUsagePolicy());
         return new OrderService(new MemberService(memberRepository), new ProductService(productRepository),
-                couponService, orderPricingPolicy, new PointEarningPolicy(), paymentClient, emailSender, clockOn(dayOfWeek));
+                couponService, orderPricingPolicy, new PointEarningPolicy(), new PointUsagePolicy(), paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
     /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */
