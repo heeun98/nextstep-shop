@@ -56,7 +56,7 @@ public class OrderService {
 
 
         member.use(usedPoints);  // 영속 상태라 변경감지로 저장된다
-        Money total = totalBeforePoints.minusToZero(Money.of(usedPoints.value()));
+        Money total = totalBeforePoints.minusToZero(usedPoints);
         Point earned = earnPoints(member, order, total);
         paymentClient.pay(member.getCardNo(), total.value());
         emailSender.send(member.getEmail(), "주문 완료: " + total.value());

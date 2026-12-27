@@ -1,5 +1,6 @@
 package nextstep.order.domain;
 
+import nextstep.member.domain.Point;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +23,11 @@ class MoneyTest {
     void 하한_차감은_뺀_금액이_되_0원_미만이_되지_않는다() {
         assertThat(Money.of(3_000).minusToZero(Money.of(1_000))).isEqualTo(Money.of(2_000));
         assertThat(Money.of(500).minusToZero(Money.of(1_000))).isEqualTo(Money.ZERO);
+    }
+
+    @Test
+    void 포인트로_낸_만큼_차감한다_1포인트는_1원이다() {
+        assertThat(Money.of(57_000).minusToZero(Point.of(5_000))).isEqualTo(Money.of(52_000));
     }
 
     @Test
