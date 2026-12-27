@@ -21,6 +21,13 @@ class MemberTest {
     }
 
     @Test
+    void 가입한_회원의_보유_포인트는_0이다() {
+        Member member = Member.join("철수");
+
+        assertThat(member.points()).isEqualTo(Point.zero());
+    }
+
+    @Test
     void 등급을_바꾸면_바꾼_등급이_된다() {
         Member member = Member.join("철수");
 

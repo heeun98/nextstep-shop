@@ -5,6 +5,7 @@ import nextstep.common.BusinessRuleException;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.member.domain.MemberRepository;
+import nextstep.member.domain.Point;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,10 @@ public class MemberService {
     public void changeGrade(Long id, Grade grade) {
         Member member = find(id);
         member.changeGrade(grade);  // 영속 상태라 변경감지로 저장된다
+    }
+
+    public Point points(Long id) {
+        return find(id).points();
     }
 
     public Member find(Long id) {

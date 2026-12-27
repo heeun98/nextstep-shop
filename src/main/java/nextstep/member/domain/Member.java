@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -32,6 +33,10 @@ public class Member {
 
     private String email;
 
+    @Getter(AccessLevel.NONE)
+    @Embedded
+    private Point points = Point.zero();
+
     public Member(String name, Grade grade, String cardNo, String email) {
         this.name = name;
         this.grade = grade;
@@ -49,5 +54,9 @@ public class Member {
 
     public boolean isVip() {
         return grade.isVip();
+    }
+
+    public Point points() {
+        return points;
     }
 }
