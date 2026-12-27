@@ -31,6 +31,6 @@ public class Order {
 
     /** 상품 금액 합계 (할인 전) */
     public Money itemTotal() {
-        return Money.of(orderLines.totalAmount());
+        return new Money(orderLines.totalAmount());
     }
 }

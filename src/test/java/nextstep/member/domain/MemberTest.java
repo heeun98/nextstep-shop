@@ -33,30 +33,30 @@ class MemberTest {
     void 포인트를_적립하면_보유_포인트가_늘어난다() {
         Member member = Member.join("철수");
 
-        member.earn(Point.of(300));
+        member.earn(new Point(300));
 
-        assertThat(member.points()).isEqualTo(Point.of(300));
+        assertThat(member.points()).isEqualTo(new Point(300));
     }
 
     @Test
     void 포인트를_사용하면_보유_포인트가_줄어든다() {
         Member member = Member.join("철수");
-        member.earn(Point.of(500));
+        member.earn(new Point(500));
 
-        member.use(Point.of(200));
+        member.use(new Point(200));
 
-        assertThat(member.points()).isEqualTo(Point.of(300));
+        assertThat(member.points()).isEqualTo(new Point(300));
     }
 
     @Test
     void 보유_포인트보다_많이_사용할_수_없다() {
         Member member = Member.join("철수");
-        member.earn(Point.of(2_000));
+        member.earn(new Point(2_000));
 
-        assertThatThrownBy(() -> member.use(Point.of(3_000)))
+        assertThatThrownBy(() -> member.use(new Point(3_000)))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("보유 포인트보다 많이 사용할 수 없습니다.");
-        assertThat(member.points()).isEqualTo(Point.of(2_000));
+        assertThat(member.points()).isEqualTo(new Point(2_000));
     }
 
     @Test

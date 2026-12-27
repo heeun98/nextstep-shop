@@ -13,11 +13,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class PointUsagePolicy {
 
-    /** 차감 포인트 — 요청한 사용 포인트와 포인트 적용 전 금액 중 작은 쪽. 1포인트는 1원이다. */
-    public Point usedPoints(int requested, Money totalBeforePoints) {
+    /** 차감 포인트 — 요청한 사용 포인트와 포인트 적용 전 금액 중 작은 쪽. */
+    public Point deductedPoints(int requested, Money totalBeforePoints) {
         if (requested % 100 != 0) {
             throw new BusinessRuleException("포인트는 100포인트 단위로 사용할 수 있습니다.");
         }
-        return Point.of(Money.of(requested).min(totalBeforePoints).value());
+        return new Money(requested).min(totalBeforePoints).toPoint();
     }
 }

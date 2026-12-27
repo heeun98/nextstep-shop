@@ -8,11 +8,11 @@ class PointTest {
 
     @Test
     void 포인트를_더하면_합한_포인트가_된다() {
-        assertThat(Point.of(300).plus(Point.of(200))).isEqualTo(Point.of(500));
+        assertThat(new Point(300).plus(new Point(200))).isEqualTo(new Point(500));
     }
 
     @Test
     void 포인트를_빼면_남은_포인트가_된다() {
-        assertThat(Point.of(500).minus(Point.of(200))).isEqualTo(Point.of(300));
+        assertThat(new Point(500).minus(new Point(200))).isEqualTo(new Point(300));
     }
 }

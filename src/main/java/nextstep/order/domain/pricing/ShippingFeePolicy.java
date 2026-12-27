@@ -12,15 +12,15 @@ import org.springframework.stereotype.Component;
 public class ShippingFeePolicy {
 
     public Money fee(Order order, Money discountedItemTotal) {
-        if (discountedItemTotal.isAtLeast(Money.of(50000)) || order.getMemberGrade().isVip() || hasFreeShipping(order)) {
+        if (discountedItemTotal.isAtLeast(new Money(50000)) || order.getMemberGrade().isVip() || hasFreeShipping(order)) {
             return Money.ZERO;
         }
-        return Money.of(3000);
+        return new Money(3000);
     }
 
     /** 무료 배송 쿠폰 적용 여부. 할인 전 상품 합계가 10,000원 이상일 때만 적용한다. */
     private boolean hasFreeShipping(Order order) {
         return (order.getAppliedCoupon().map(coupon -> coupon.benefit().isFreeShipping()).orElse(false))
-                && order.itemTotal().isAtLeast(Money.of(10000));
+                && order.itemTotal().isAtLeast(new Money(10000));
     }
 }

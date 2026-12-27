@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 public class PointEarningPolicy {
 
     public Point earned(Grade grade, Money earnTarget) {
-        return Point.of(earnTarget.percent(ratePercent(grade)).value());
+        return new Point(earnTarget.percent(ratePercent(grade)).value());
     }
 
     private int ratePercent(Grade grade) {

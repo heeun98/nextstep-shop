@@ -81,14 +81,14 @@ class OrderServiceTest {
         // then
         // 결제 33,000(배송비 3,000 포함) − 배송비 3,000 = 적립 대상 30,000 × 1% = 300
         assertThat(result.earnedPoints()).isEqualTo(300);
-        assertThat(member.points()).isEqualTo(Point.of(300));
+        assertThat(member.points()).isEqualTo(new Point(300));
     }
 
     @Test
     void 포인트를_사용하면_계산_순서_마지막에_차감되고_차감된_금액으로_결제한다() {
         // given
         Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
-        member.earn(Point.of(10_000));
+        member.earn(new Point(10_000));
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 
         // when
@@ -99,7 +99,7 @@ class OrderServiceTest {
         assertThat(result.total()).isEqualTo(52_000);
         assertThat(result.usedPoints()).isEqualTo(5_000);
         assertThat(result.earnedPoints()).isEqualTo(1_040);
-        assertThat(member.points()).isEqualTo(Point.of(6_040));
+        assertThat(member.points()).isEqualTo(new Point(6_040));
         assertThat(paymentClient.payRequests())
                 .containsExactly(new FakePaymentClient.PayRequest(member.getCardNo(), 52_000));
     }

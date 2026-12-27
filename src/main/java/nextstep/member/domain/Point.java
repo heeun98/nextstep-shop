@@ -15,16 +15,12 @@ public class Point {
     @Column(name = "points", nullable = false)
     private int value;
 
-    private Point(int value) {
+    public Point(int value) {
         this.value = value;
     }
 
     public static Point zero() {
         return new Point(0);
-    }
-
-    public static Point of(int value) {
-        return new Point(value);
     }
 
     public Point plus(Point other) {

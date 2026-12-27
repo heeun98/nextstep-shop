@@ -15,7 +15,7 @@ class SundayDiscountPolicyTest {
 
     @Test
     void 일요일에는_1000원을_할인한다() {
-        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.SUNDAY))).isEqualTo(Money.of(1_000));
+        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.SUNDAY))).isEqualTo(new Money(1_000));
     }
 
     @Test

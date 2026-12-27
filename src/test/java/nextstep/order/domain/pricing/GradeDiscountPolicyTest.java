@@ -12,16 +12,16 @@ class GradeDiscountPolicyTest {
 
     @Test
     void VIP는_10퍼센트_할인된다() {
-        assertThat(policy.apply(Grade.VIP, Money.of(10_000))).isEqualTo(Money.of(9_000));
+        assertThat(policy.apply(Grade.VIP, new Money(10_000))).isEqualTo(new Money(9_000));
     }
 
     @Test
     void 골드는_5퍼센트_할인된다() {
-        assertThat(policy.apply(Grade.GOLD, Money.of(10_000))).isEqualTo(Money.of(9_500));
+        assertThat(policy.apply(Grade.GOLD, new Money(10_000))).isEqualTo(new Money(9_500));
     }
 
     @Test
     void 일반은_할인되지_않는다() {
-        assertThat(policy.apply(Grade.NORMAL, Money.of(10_000))).isEqualTo(Money.of(10_000));
+        assertThat(policy.apply(Grade.NORMAL, new Money(10_000))).isEqualTo(new Money(10_000));
     }
 }

@@ -35,7 +35,7 @@ public class OrderPricingPolicy {
     private Money discountedItemTotal(Order order) {
         Money gradeDiscounted = gradeDiscountPolicy.apply(order.getMemberGrade(), order.itemTotal());
         return order.getAppliedCoupon()
-                .map(coupon -> Money.of(coupon.benefit().applyDiscount(gradeDiscounted.value())))
+                .map(coupon -> new Money(coupon.benefit().applyDiscount(gradeDiscounted.value())))
                 .orElse(gradeDiscounted);
     }
 }

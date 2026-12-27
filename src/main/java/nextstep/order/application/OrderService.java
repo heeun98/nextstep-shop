@@ -51,7 +51,7 @@ public class OrderService {
 
 
         Money totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
-        Point usedPoints = pointUsagePolicy.usedPoints(command.usePoints(), totalBeforePoints);
+        Point usedPoints = pointUsagePolicy.deductedPoints(command.usePoints(), totalBeforePoints);
 
 
 

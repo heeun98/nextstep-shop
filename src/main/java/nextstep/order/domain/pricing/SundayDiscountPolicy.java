@@ -12,7 +12,7 @@ public class SundayDiscountPolicy {
 
     public Money discount(LocalDate orderDate) {
         if (orderDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            return Money.of(1000);
+            return new Money(1000);
         }
         return Money.ZERO;
     }

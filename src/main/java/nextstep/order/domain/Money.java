@@ -15,15 +15,11 @@ public class Money {
 
     private final int value;
 
-    private Money(int value) {
+    public Money(int value) {
         if (value < 0) {
             throw new IllegalArgumentException("금액은 0원 미만이 될 수 없습니다: " + value);
         }
         this.value = value;
-    }
-
-    public static Money of(int value) {
-        return new Money(value);
     }
 
     public Money plus(Money other) {
@@ -37,7 +33,12 @@ public class Money {
 
     /** 포인트로 낸 만큼 할인(차감)한다. 1포인트는 1원이다. */
     public Money discount(Point points) {
-        return discount(Money.of(points.value()));
+        return discount(new Money(points.value()));
+    }
+
+    /** 이 금액만큼의 포인트. 1포인트는 1원이다. */
+    public Point toPoint() {
+        return new Point(value);
     }
 
     /** 이 금액의 percent%. 원 단위 미만은 버린다. */
