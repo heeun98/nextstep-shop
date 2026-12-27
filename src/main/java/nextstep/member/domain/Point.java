@@ -23,6 +23,14 @@ public class Point {
         return new Point(0);
     }
 
+    public static Point of(int value) {
+        return new Point(value);
+    }
+
+    public Point plus(Point other) {
+        return new Point(value + other.value);
+    }
+
     /** 표현 계층에 값을 전달하기 위한 최소한의 접근자. */
     public int value() {
         return value;

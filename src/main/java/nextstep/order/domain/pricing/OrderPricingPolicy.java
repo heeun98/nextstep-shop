@@ -24,6 +24,11 @@ public class OrderPricingPolicy {
         return Math.max(0, total);
     }
 
+    /** 주문에 부과되는 배송비. 포인트 적립 대상(결제 금액 − 배송비)을 구할 때 쓴다. */
+    public int shippingFeeOf(Order order) {
+        return shippingFeePolicy.fee(order, discountedItemTotal(order));
+    }
+
     /** 상품 합계에 등급 할인, 쿠폰 할인을 차례로 적용한 금액. 배송비·일요일 할인은 아직 반영 전이다. */
     private int discountedItemTotal(Order order) {
         int gradeDiscounted = gradeDiscountPolicy.apply(order.getMemberGrade(), order.itemTotal());

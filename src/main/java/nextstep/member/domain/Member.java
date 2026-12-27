@@ -59,4 +59,8 @@ public class Member {
     public Point points() {
         return points;
     }
+
+    public void earn(Point point) {
+        this.points = points.plus(point);
+    }
 }

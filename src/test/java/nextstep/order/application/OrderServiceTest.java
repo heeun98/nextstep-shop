@@ -2,6 +2,7 @@ package nextstep.order.application;
 
 import nextstep.order.domain.pricing.GradeDiscountPolicy;
 import nextstep.order.domain.pricing.OrderPricingPolicy;
+import nextstep.order.domain.pricing.PointEarningPolicy;
 import nextstep.order.domain.pricing.ShippingFeePolicy;
 import nextstep.order.domain.pricing.SundayDiscountPolicy;
 
@@ -9,6 +10,7 @@ import nextstep.common.BusinessRuleException;
 import nextstep.coupon.application.CouponService;
 import nextstep.coupon.domain.CouponUsagePolicy;
 import nextstep.member.domain.Grade;
+import nextstep.member.domain.Point;
 import nextstep.member.domain.Member;
 import nextstep.member.application.MemberService;
 import nextstep.product.domain.Product;
@@ -55,15 +57,30 @@ class OrderServiceTest {
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 
         // when
-        int orderMoney = orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
+        OrderResult result = orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
 
         // then
         // 60,000 × 0.95 = 57,000. 50,000원 이상이라 배송비 없음
-        assertThat(orderMoney).isEqualTo(57_000);
+        assertThat(result.total()).isEqualTo(57_000);
         assertThat(paymentClient.payRequests())
                 .containsExactly(new FakePaymentClient.PayRequest(member.getCardNo(), 57_000));
         assertThat(emailSender.sendRequests())
                 .containsExactly(new FakeEmailSender.SendRequest(member.getEmail(), "주문 완료: 57000"));
+    }
+
+    @Test
+    void 주문하면_배송비를_뺀_결제_금액의_적립률만큼_포인트가_적립된다() {
+        // given
+        Member member = memberRepository.save(aMember().build());  // 일반 등급, 적립률 1%
+        Product product = productRepository.save(aProduct().name("코트").price(30_000).build());
+
+        // when
+        OrderResult result = orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
+
+        // then
+        // 결제 33,000(배송비 3,000 포함) − 배송비 3,000 = 적립 대상 30,000 × 1% = 300
+        assertThat(result.earnedPoints()).isEqualTo(300);
+        assertThat(member.points()).isEqualTo(Point.of(300));
     }
 
     @Test
@@ -87,11 +104,11 @@ class OrderServiceTest {
         Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
 
         // when
-        int orderMoney = sundayOrderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
+        OrderResult result = sundayOrderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null));
 
         // then
         // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
-        assertThat(orderMoney).isEqualTo(56_000);
+        assertThat(result.total()).isEqualTo(56_000);
     }
 
     @Test
@@ -157,7 +174,7 @@ class OrderServiceTest {
     private OrderService orderServiceOn(DayOfWeek dayOfWeek) {
         CouponService couponService = new CouponService(couponRepository, new CouponUsagePolicy());
         return new OrderService(new MemberService(memberRepository), new ProductService(productRepository),
-                couponService, orderPricingPolicy, paymentClient, emailSender, clockOn(dayOfWeek));
+                couponService, orderPricingPolicy, new PointEarningPolicy(), paymentClient, emailSender, clockOn(dayOfWeek));
     }
 
     /** 원하는 요일의 정오로 고정한 시계를 만든다. 날짜 자체는 의미 없다. */

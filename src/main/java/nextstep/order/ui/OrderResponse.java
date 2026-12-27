@@ -8,4 +8,5 @@ import lombok.Getter;
 public class OrderResponse {
 
     private int total;
+    private int earnedPoints;
 }
