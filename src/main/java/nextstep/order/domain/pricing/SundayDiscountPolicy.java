@@ -1,5 +1,6 @@
 package nextstep.order.domain.pricing;
 
+import nextstep.order.domain.Money;
 import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
@@ -9,10 +10,10 @@ import java.time.LocalDate;
 @Component
 public class SundayDiscountPolicy {
 
-    public int discount(LocalDate orderDate) {
+    public Money discount(LocalDate orderDate) {
         if (orderDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
-            return 1000;
+            return Money.of(1000);
         }
-        return 0;
+        return Money.ZERO;
     }
 }

@@ -1,5 +1,6 @@
 package nextstep.order.domain.pricing;
 
+import nextstep.order.domain.Money;
 import nextstep.order.domain.Order;
 import org.springframework.stereotype.Component;
 
@@ -10,16 +11,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class ShippingFeePolicy {
 
-    public int fee(Order order, int discountedItemTotal) {
-        if (discountedItemTotal >= 50000 || order.getMemberGrade().isVip() || hasFreeShipping(order)) {
-            return 0;
+    public Money fee(Order order, Money discountedItemTotal) {
+        if (discountedItemTotal.isAtLeast(Money.of(50000)) || order.getMemberGrade().isVip() || hasFreeShipping(order)) {
+            return Money.ZERO;
         }
-        return 3000;
+        return Money.of(3000);
     }
 
     /** 무료 배송 쿠폰 적용 여부. 할인 전 상품 합계가 10,000원 이상일 때만 적용한다. */
     private boolean hasFreeShipping(Order order) {
         return (order.getAppliedCoupon().map(coupon -> coupon.benefit().isFreeShipping()).orElse(false))
-                && order.itemTotal() >= 10000;
+                && order.itemTotal().isAtLeast(Money.of(10000));
     }
 }

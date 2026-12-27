@@ -1,6 +1,7 @@
 package nextstep.order.domain.pricing;
 
 import nextstep.common.BusinessRuleException;
+import nextstep.order.domain.Money;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,10 +12,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class PointUsagePolicy {
 
-    public int usedPoints(int requested, int totalBeforePoints) {
+    public Money usedPoints(int requested, Money totalBeforePoints) {
         if (requested % 100 != 0) {
             throw new BusinessRuleException("포인트는 100포인트 단위로 사용할 수 있습니다.");
         }
-        return Math.min(requested, totalBeforePoints);
+        return Money.of(requested).min(totalBeforePoints);
     }
 }

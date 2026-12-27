@@ -1,5 +1,6 @@
 package nextstep.order.domain.pricing;
 
+import nextstep.order.domain.Money;
 import org.junit.jupiter.api.Test;
 
 import java.time.DayOfWeek;
@@ -14,13 +15,13 @@ class SundayDiscountPolicyTest {
 
     @Test
     void 일요일에는_1000원을_할인한다() {
-        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.SUNDAY))).isEqualTo(1_000);
+        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.SUNDAY))).isEqualTo(Money.of(1_000));
     }
 
     @Test
     void 일요일이_아니면_할인이_없다() {
-        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.MONDAY))).isZero();
-        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.SATURDAY))).isZero();
+        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.MONDAY))).isEqualTo(Money.ZERO);
+        assertThat(sundayDiscountPolicy.discount(dateOn(DayOfWeek.SATURDAY))).isEqualTo(Money.ZERO);
     }
 
     /** 원하는 요일의 날짜를 만든다. 날짜 자체는 의미 없다. */

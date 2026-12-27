@@ -2,6 +2,7 @@ package nextstep.order.domain.pricing;
 
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Point;
+import nextstep.order.domain.Money;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,8 +12,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class PointEarningPolicy {
 
-    public Point earned(Grade grade, int earnTarget) {
-        return Point.of(Math.max(0, earnTarget) * ratePercent(grade) / 100);
+    public Point earned(Grade grade, Money earnTarget) {
+        return Point.of(earnTarget.percent(ratePercent(grade)).value());
     }
 
     private int ratePercent(Grade grade) {

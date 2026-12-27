@@ -8,6 +8,7 @@ import nextstep.member.domain.Member;
 import nextstep.member.domain.Point;
 import nextstep.order.application.OrderCommand.OrderItem;
 import nextstep.order.domain.AppliedCoupon;
+import nextstep.order.domain.Money;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
@@ -47,21 +48,25 @@ public class OrderService {
         OrderLines orderLines = purchaseAll(command.items());
         AppliedCoupon coupon = applyCoupon(member, command.couponCode());
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
-        int totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
-        int usedPoints = pointUsagePolicy.usedPoints(command.usePoints(), totalBeforePoints);
-        member.use(Point.of(usedPoints));  // 영속 상태라 변경감지로 저장된다
-        int total = totalBeforePoints - usedPoints;
+
+
+        Money totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
+        Money usedPoints = pointUsagePolicy.usedPoints(command.usePoints(), totalBeforePoints);
+
+
+
+        member.use(Point.of(usedPoints.value()));  // 영속 상태라 변경감지로 저장된다
+        Money total = totalBeforePoints.minusToZero(usedPoints);
         Point earned = earnPoints(member, order, total);
-
-
-        paymentClient.pay(member.getCardNo(), total);
-        emailSender.send(member.getEmail(), "주문 완료: " + total);
-        return new OrderResult(total, usedPoints, earned.value());
+        paymentClient.pay(member.getCardNo(), total.value());
+        emailSender.send(member.getEmail(), "주문 완료: " + total.value());
+        return new OrderResult(total.value(), usedPoints.value(), earned.value());
     }
 
     /** 적립 대상(결제 금액 − 배송비)의 등급 적립률만큼 회원에게 포인트를 적립한다. */
-    private Point earnPoints(Member member, Order order, int total) {
-        Point earned = pointEarningPolicy.earned(order.getMemberGrade(), total - orderPricingPolicy.shippingFeeOf(order));
+    private Point earnPoints(Member member, Order order, Money total) {
+        Money earnTarget = total.minusToZero(orderPricingPolicy.shippingFeeOf(order));
+        Point earned = pointEarningPolicy.earned(order.getMemberGrade(), earnTarget);
         member.earn(earned);  // 영속 상태라 변경감지로 저장된다
         return earned;
     }

@@ -3,6 +3,7 @@ package nextstep.order.domain.pricing;
 import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.order.domain.AppliedCoupon;
+import nextstep.order.domain.Money;
 import nextstep.order.domain.Order;
 import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
@@ -35,7 +36,7 @@ class OrderPricingPolicyTest {
         Member member = aMember().grade(Grade.GOLD).build();
 
         // 60,000 × 0.95 = 57,000. 50,000원 이상이라 배송비 없음
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 60_000, null, 평일))).isEqualTo(57_000);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 60_000, null, 평일))).isEqualTo(Money.of(57_000));
     }
 
     @Test
@@ -43,7 +44,7 @@ class OrderPricingPolicyTest {
         Member member = aMember().grade(Grade.GOLD).build();
 
         // 합계는 52,000원이지만 할인 후 49,400원이라 배송비 3,000원이 붙는다
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 52_000, null, 평일))).isEqualTo(52_400);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 52_000, null, 평일))).isEqualTo(Money.of(52_400));
     }
 
     @Test
@@ -51,7 +52,7 @@ class OrderPricingPolicyTest {
         Member member = aMember().grade(Grade.GOLD).build();
 
         // 60,000 × 0.95 = 57,000. 일요일이라 1,000원 추가 할인
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 60_000, null, 일요일))).isEqualTo(56_000);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 60_000, null, 일요일))).isEqualTo(Money.of(56_000));
     }
 
     @Test
@@ -59,7 +60,7 @@ class OrderPricingPolicyTest {
         Member vip = aMember().grade(Grade.VIP).build();
 
         // 10,000 × 0.9 = 9,000을 20,000원 쿠폰이 전부 할인. VIP라 배송비 없음
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(vip, 10_000, 정액_쿠폰(20_000), 평일))).isEqualTo(0);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(vip, 10_000, 정액_쿠폰(20_000), 평일))).isEqualTo(Money.of(0));
     }
 
     @Test
@@ -67,7 +68,7 @@ class OrderPricingPolicyTest {
         Member member = aMember().grade(Grade.NORMAL).build();
 
         // 할인된 상품 금액 0원 + 배송비 3,000원
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 10_000, 정액_쿠폰(20_000), 평일))).isEqualTo(3_000);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 10_000, 정액_쿠폰(20_000), 평일))).isEqualTo(Money.of(3_000));
     }
 
     @Test
@@ -75,7 +76,7 @@ class OrderPricingPolicyTest {
         Member vip = aMember().grade(Grade.VIP).build();
 
         // 할인된 상품 금액 0원, 배송비 없음, 일요일 할인 1,000원 → 0원 미만이 되지 않는다
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(vip, 10_000, 정액_쿠폰(20_000), 일요일))).isEqualTo(0);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(vip, 10_000, 정액_쿠폰(20_000), 일요일))).isEqualTo(Money.of(0));
     }
 
     @Test
@@ -83,7 +84,7 @@ class OrderPricingPolicyTest {
         Member member = aMember().grade(Grade.NORMAL).build();
 
         // 할인된 상품 금액 0원 + 배송비 3,000원 - 일요일 할인 1,000원
-        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 10_000, 정액_쿠폰(20_000), 일요일))).isEqualTo(2_000);
+        assertThat(pricingPolicy.paymentTotalOf(orderOf(member, 10_000, 정액_쿠폰(20_000), 일요일))).isEqualTo(Money.of(2_000));
     }
 
     /** 원하는 할인 금액의 정액 쿠폰 적용 기록을 만든다. */
