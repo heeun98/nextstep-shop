@@ -22,6 +22,11 @@ class PointEarningPolicyTest {
     }
 
     @Test
+    void VIP_회원은_적립_대상_금액의_3퍼센트를_적립한다() {
+        assertThat(pointEarningPolicy.earned(Grade.VIP, 15_000)).isEqualTo(Point.of(450));
+    }
+
+    @Test
     void 적립_대상_금액이_0이면_적립_포인트도_0이다() {
         assertThat(pointEarningPolicy.earned(Grade.NORMAL, 0)).isEqualTo(Point.zero());
     }

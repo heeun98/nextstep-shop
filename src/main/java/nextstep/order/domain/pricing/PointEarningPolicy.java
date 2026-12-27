@@ -16,6 +16,9 @@ public class PointEarningPolicy {
     }
 
     private int ratePercent(Grade grade) {
+        if (grade == Grade.VIP) {
+            return 3;
+        }
         if (grade == Grade.GOLD) {
             return 2;
         }
