@@ -26,6 +26,12 @@ public class PointSteps {
         jdbcTemplate.update("UPDATE member SET points = ? WHERE id = ?", 포인트, context.회원(회원_이름));
     }
 
+    @Then("주문이 거절된다")
+    public void 주문이_거절된다() {
+        assertThat(context.response.statusCode()).as("주문 응답").isEqualTo(400);
+        assertThat(context.response.jsonPath().getString("message")).as("거절 사유").isNotBlank();
+    }
+
     @Then("사용한 포인트는 {int}포인트이다")
     public void 사용한_포인트(int 포인트) {
         assertThat(context.response.statusCode()).as("주문 응답").isEqualTo(200);
