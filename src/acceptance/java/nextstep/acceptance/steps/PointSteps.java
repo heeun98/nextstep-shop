@@ -26,6 +26,12 @@ public class PointSteps {
         jdbcTemplate.update("UPDATE member SET points = ? WHERE id = ?", 포인트, context.회원(회원_이름));
     }
 
+    @Then("적립된 포인트는 {int}포인트이다")
+    public void 적립된_포인트(int 포인트) {
+        assertThat(context.response.statusCode()).as("주문 응답").isEqualTo(200);
+        assertThat(context.response.jsonPath().getInt("earnedPoints")).as("적립 포인트").isEqualTo(포인트);
+    }
+
     @Then("{string}의 보유 포인트는 {int}포인트이다")
     public void 보유_포인트(String 회원_이름, int 포인트) {
         ExtractableResponse<Response> response = PointApi.보유_포인트를_조회한다(context.회원(회원_이름));
