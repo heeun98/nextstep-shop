@@ -1,19 +1,29 @@
 package nextstep.acceptance.steps;
 
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.restassured.response.ExtractableResponse;
 import io.restassured.response.Response;
 import nextstep.acceptance.support.PointApi;
 import nextstep.acceptance.support.ScenarioContext;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class PointSteps {
 
     private final ScenarioContext context;
+    private final JdbcTemplate jdbcTemplate;
 
-    public PointSteps(ScenarioContext context) {
+    public PointSteps(ScenarioContext context, JdbcTemplate jdbcTemplate) {
         this.context = context;
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /** 포인트 지급 API는 없다(범위 밖) — Given에서는 DB에 직접 저장한다. */
+    @Given("{string}는 {int}포인트를 가지고 있다")
+    public void 포인트를_가지고_있다(String 회원_이름, int 포인트) {
+        jdbcTemplate.update("UPDATE member SET points = ? WHERE id = ?", 포인트, context.회원(회원_이름));
     }
 
     @Then("{string}의 보유 포인트는 {int}포인트이다")
