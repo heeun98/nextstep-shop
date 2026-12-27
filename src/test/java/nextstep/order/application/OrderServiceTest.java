@@ -84,6 +84,26 @@ class OrderServiceTest {
     }
 
     @Test
+    void 포인트를_사용하면_계산_순서_마지막에_차감되고_차감된_금액으로_결제한다() {
+        // given
+        Member member = memberRepository.save(aMember().grade(Grade.GOLD).build());
+        member.earn(Point.of(10_000));
+        Product product = productRepository.save(aProduct().name("코트").price(60_000).build());
+
+        // when
+        OrderResult result = orderService.order(command(member.getId(), List.of(product.getId()), List.of(1), null, 5_000));
+
+        // then
+        // 60,000 × 0.95 = 57,000 (배송비 없음) − 5,000 = 52,000, 적립 52,000 × 2% = 1,040
+        assertThat(result.total()).isEqualTo(52_000);
+        assertThat(result.usedPoints()).isEqualTo(5_000);
+        assertThat(result.earnedPoints()).isEqualTo(1_040);
+        assertThat(member.points()).isEqualTo(Point.of(6_040));
+        assertThat(paymentClient.payRequests())
+                .containsExactly(new FakePaymentClient.PayRequest(member.getCardNo(), 52_000));
+    }
+
+    @Test
     void 주문하면_상품_재고가_수량만큼_차감된다() {
         // given
         Member member = memberRepository.save(aMember().build());
@@ -163,11 +183,15 @@ class OrderServiceTest {
 
     /** 평행 리스트를 상품·수량 쌍으로 묶은 주문 커맨드를 만든다. */
     private static OrderCommand command(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode) {
+        return command(memberId, productIds, quantities, couponCode, 0);
+    }
+
+    private static OrderCommand command(Long memberId, List<Long> productIds, List<Integer> quantities, String couponCode, int usePoints) {
         List<OrderCommand.OrderItem> items = new java.util.ArrayList<>();
         for (int i = 0; i < productIds.size(); i++) {
             items.add(new OrderCommand.OrderItem(productIds.get(i), quantities.get(i)));
         }
-        return new OrderCommand(memberId, items, couponCode);
+        return new OrderCommand(memberId, items, couponCode, usePoints);
     }
 
     /** 원하는 요일로 고정한 주문 서비스를 조립한다. */

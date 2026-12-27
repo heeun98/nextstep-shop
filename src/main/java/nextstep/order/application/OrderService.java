@@ -45,11 +45,14 @@ public class OrderService {
         OrderLines orderLines = purchaseAll(command.items());
         AppliedCoupon coupon = applyCoupon(member, command.couponCode());
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
-        int total = orderPricingPolicy.paymentTotalOf(order);
+        int totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
+        int usedPoints = command.usePoints();
+        member.use(Point.of(usedPoints));  // 영속 상태라 변경감지로 저장된다
+        int total = totalBeforePoints - usedPoints;
         Point earned = earnPoints(member, order, total);
         paymentClient.pay(member.getCardNo(), total);
         emailSender.send(member.getEmail(), "주문 완료: " + total);
-        return new OrderResult(total, earned.value());
+        return new OrderResult(total, usedPoints, earned.value());
     }
 
     /** 적립 대상(결제 금액 − 배송비)의 등급 적립률만큼 회원에게 포인트를 적립한다. */

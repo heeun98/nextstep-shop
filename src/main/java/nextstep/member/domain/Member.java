@@ -63,4 +63,8 @@ public class Member {
     public void earn(Point point) {
         this.points = points.plus(point);
     }
+
+    public void use(Point point) {
+        this.points = points.minus(point);
+    }
 }

@@ -37,6 +37,16 @@ class MemberTest {
     }
 
     @Test
+    void 포인트를_사용하면_보유_포인트가_줄어든다() {
+        Member member = Member.join("철수");
+        member.earn(Point.of(500));
+
+        member.use(Point.of(200));
+
+        assertThat(member.points()).isEqualTo(Point.of(300));
+    }
+
+    @Test
     void 등급을_바꾸면_바꾼_등급이_된다() {
         Member member = Member.join("철수");
 

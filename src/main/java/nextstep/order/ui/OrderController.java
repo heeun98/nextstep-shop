@@ -18,6 +18,6 @@ public class OrderController {
     @PostMapping
     public OrderResponse order(@RequestBody OrderRequest request) {
         OrderResult result = orderService.order(request.toCommand());
-        return new OrderResponse(result.total(), result.earnedPoints());
+        return new OrderResponse(result.total(), result.usedPoints(), result.earnedPoints());
     }
 }
