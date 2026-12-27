@@ -51,12 +51,12 @@ public class OrderService {
 
 
         Money totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
-        Money usedPoints = pointUsagePolicy.usedPoints(command.usePoints(), totalBeforePoints);
+        Point usedPoints = pointUsagePolicy.usedPoints(command.usePoints(), totalBeforePoints);
 
 
 
-        member.use(Point.of(usedPoints.value()));  // 영속 상태라 변경감지로 저장된다
-        Money total = totalBeforePoints.minusToZero(usedPoints);
+        member.use(usedPoints);  // 영속 상태라 변경감지로 저장된다
+        Money total = totalBeforePoints.minusToZero(Money.of(usedPoints.value()));
         Point earned = earnPoints(member, order, total);
         paymentClient.pay(member.getCardNo(), total.value());
         emailSender.send(member.getEmail(), "주문 완료: " + total.value());
