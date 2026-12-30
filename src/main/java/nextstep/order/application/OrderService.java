@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import nextstep.coupon.application.CouponService;
 import nextstep.coupon.domain.Coupon;
 import nextstep.member.application.MemberService;
+import nextstep.member.domain.Grade;
 import nextstep.member.domain.Member;
 import nextstep.member.domain.Point;
 import nextstep.order.application.OrderCommand.OrderItem;
@@ -14,6 +15,7 @@ import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
 import nextstep.order.domain.notification.EmailSender;
 import nextstep.order.domain.payment.PaymentClient;
+import nextstep.order.domain.pricing.OrderPrice;
 import nextstep.order.domain.pricing.OrderPricingPolicy;
 import nextstep.order.domain.pricing.PointEarningPolicy;
 import nextstep.product.application.ProductService;
@@ -46,25 +48,19 @@ public class OrderService {
         OrderLines orderLines = purchaseAll(command.items());
         AppliedCoupon coupon = applyCoupon(member, command.couponCode());
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
-
-
-        Money totalBeforePoints = orderPricingPolicy.paymentTotalOf(order);
-        Point usedPoints = command.usePoints().deductedPoints(totalBeforePoints);
-
-
-
+        OrderPrice price = orderPricingPolicy.priceOf(order);
+        Point usedPoints = command.usePoints().deductedPoints(price.paymentTotal());
         member.use(usedPoints);  // 영속 상태라 변경감지로 저장된다
-        Money total = totalBeforePoints.discount(usedPoints);
-        Point earned = earnPoints(member, order, total);
+        Money total = price.paymentTotal().discount(usedPoints);
+        Point earned = earnPoints(member, order.getMemberGrade(), price.earnTargetOf(total));
         paymentClient.pay(member.getCardNo(), total.value());
         emailSender.send(member.getEmail(), "주문 완료: " + total.value());
         return new OrderResult(total.value(), usedPoints.value(), earned.value());
     }
 
-    /** 적립 대상(결제 금액 − 배송비)의 등급 적립률만큼 회원에게 포인트를 적립한다. */
-    private Point earnPoints(Member member, Order order, Money total) {
-        Money earnTarget = total.discount(orderPricingPolicy.shippingFeeOf(order));
-        Point earned = pointEarningPolicy.earned(order.getMemberGrade(), earnTarget);
+    /** 적립 대상 금액의 등급 적립률만큼 회원에게 포인트를 적립한다. */
+    private Point earnPoints(Member member, Grade grade, Money earnTarget) {
+        Point earned = pointEarningPolicy.earned(grade, earnTarget);
         member.earn(earned);  // 영속 상태라 변경감지로 저장된다
         return earned;
     }
