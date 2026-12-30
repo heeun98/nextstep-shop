@@ -1,5 +1,6 @@
 package nextstep.order.domain.pricing;
 
+import nextstep.member.domain.Point;
 import nextstep.order.domain.Money;
 
 /**
@@ -8,8 +9,10 @@ import nextstep.order.domain.Money;
  */
 public record OrderPrice(Money paymentTotal, Money shippingFee) {
 
-    /** 포인트 적립 대상 — 실제 결제한 금액에서 배송비를 뺀 금액. */
-    public Money earnTargetOf(Money paidTotal) {
-        return paidTotal.discount(shippingFee);
+    /** 사용 포인트를 정산한 결제 내역 — 차감 포인트, 최종 결제 금액, 적립 대상. */
+    public Payment settle(UsePoints usePoints) {
+        Point usedPoints = usePoints.deductedPoints(paymentTotal);
+        Money total = paymentTotal.discount(usedPoints);
+        return new Payment(usedPoints, total, total.discount(shippingFee));
     }
 }

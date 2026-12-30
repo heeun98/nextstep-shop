@@ -15,8 +15,8 @@ import nextstep.order.domain.OrderLine;
 import nextstep.order.domain.OrderLines;
 import nextstep.order.domain.notification.EmailSender;
 import nextstep.order.domain.payment.PaymentClient;
-import nextstep.order.domain.pricing.OrderPrice;
 import nextstep.order.domain.pricing.OrderPricingPolicy;
+import nextstep.order.domain.pricing.Payment;
 import nextstep.order.domain.pricing.PointEarningPolicy;
 import nextstep.product.application.ProductService;
 import nextstep.product.application.PurchaseItem;
@@ -48,14 +48,12 @@ public class OrderService {
         OrderLines orderLines = purchaseAll(command.items());
         AppliedCoupon coupon = applyCoupon(member, command.couponCode());
         Order order = new Order(member.getGrade(), orderLines, coupon, LocalDate.now(clock));
-        OrderPrice price = orderPricingPolicy.priceOf(order);
-        Point usedPoints = command.usePoints().deductedPoints(price.paymentTotal());
-        member.use(usedPoints);  // 영속 상태라 변경감지로 저장된다
-        Money total = price.paymentTotal().discount(usedPoints);
-        Point earned = earnPoints(member, order.getMemberGrade(), price.earnTargetOf(total));
-        paymentClient.pay(member.getCardNo(), total.value());
-        emailSender.send(member.getEmail(), "주문 완료: " + total.value());
-        return new OrderResult(total.value(), usedPoints.value(), earned.value());
+        Payment payment = orderPricingPolicy.priceOf(order).settle(command.usePoints());
+        member.use(payment.usedPoints());  // 영속 상태라 변경감지로 저장된다
+        Point earned = earnPoints(member, order.getMemberGrade(), payment.earnTarget());
+        paymentClient.pay(member.getCardNo(), payment.total().value());
+        emailSender.send(member.getEmail(), "주문 완료: " + payment.total().value());
+        return new OrderResult(payment.total().value(), payment.usedPoints().value(), earned.value());
     }
 
     /** 적립 대상 금액의 등급 적립률만큼 회원에게 포인트를 적립한다. */
